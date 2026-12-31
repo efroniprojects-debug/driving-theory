@@ -539,7 +539,6 @@ button.tile {
 }
 
 .tabs {
-  order: 3;
   position: sticky;
   bottom: 0;
   z-index: 2;

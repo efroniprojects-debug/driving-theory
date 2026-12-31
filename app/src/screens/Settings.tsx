@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Confirm, Header } from '../components/ui'
+import { useRef, useState } from 'react'
+import { Confirm, countQuestions, Header } from '../components/ui'
 import { questions } from '../data/questions'
-import { exportFile, toCsv, toJson } from '../lib/export'
+import { exportFile, fromJson, saveFile, toCsv, toJson } from '../lib/export'
 import type { Progress } from '../lib/progress'
 
 export interface Display {
@@ -28,13 +28,15 @@ interface Props {
   progress: Progress
   onDisplay: (d: Display) => void
   onBack: () => void
-  onSignOut: () => Promise<void>
+  onImport: (p: Progress) => void
   onReset: () => void
 }
 
-export function Settings({ display, progress, onDisplay, onBack, onSignOut, onReset }: Props) {
+export function Settings({ display, progress, onDisplay, onBack, onImport, onReset }: Props) {
   const [asking, setAsking] = useState(false)
   const [note, setNote] = useState('')
+  const [imported, setImported] = useState<Progress | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
 
   const run = async (job: () => Promise<void>, failure: string) => {
     setNote('')
@@ -45,7 +47,11 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
       setNote(failure)
     }
   }
-  const day = new Date().toISOString().slice(0, 10)
+  // שעון מקומי, כולל שעה, כדי ששני קבצים מאותו יום לא יתנגשו
+  const now = new Date()
+  const stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-')
 
   return (
     <main className="settings">
@@ -73,15 +79,29 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
       </fieldset>
 
       <h2>ההתקדמות שלי</h2>
-      <p className="muted">נשמרת במכשיר הזה בלבד. ייצוא שומר עותק.</p>
+      <p className="muted">נשמרת במכשיר הזה בלבד. ייצוא שומר עותק לקובץ, וייבוא מחזיר אותו, גם בטלפון אחר.</p>
       <div className="row">
-        <button className="btn" onClick={() => run(() => exportFile(`theory-${day}.json`, toJson(progress), 'application/json'), 'הייצוא לא הצליח. נסה שוב.')}>
-          ייצוא JSON
+        <button className="btn" onClick={() => run(async () => setNote(await saveFile(`theory-${stamp}.json`, toJson(progress), 'application/json')), 'הייצוא לא הצליח. נסה שוב.')}>
+          ייצוא
         </button>
-        <button className="btn" onClick={() => run(() => exportFile(`theory-${day}.csv`, toCsv(progress, questions), 'text/csv'), 'הייצוא לא הצליח. נסה שוב.')}>
-          ייצוא CSV
+        <button className="btn" onClick={() => picker.current?.click()}>
+          ייבוא
         </button>
       </div>
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        aria-label="קובץ לייבוא"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file) void run(async () => setImported(fromJson(await file.text())), 'זה לא קובץ התקדמות של האפליקציה. שום דבר לא השתנה.')
+        }}
+      />
+      <button className="btn" onClick={() => run(() => exportFile(`theory-${stamp}.csv`, toCsv(progress, questions), 'text/csv'), 'השיתוף לא הצליח. נסה שוב.')}>
+        טבלת תשובות לאקסל
+      </button>
       <button className="btn danger" onClick={() => setAsking(true)}>
         איפוס ההתקדמות
       </button>
@@ -91,12 +111,22 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
         </p>
       )}
 
-      <h2>חשבון</h2>
-      <button className="btn" onClick={() => run(onSignOut, 'ההתנתקות לא הצליחה. נסה שוב.')}>
-        התנתקות
-      </button>
-
       <img className="logo small" src="/logo.webp" alt="Efroni Projects" width="720" height="754" />
+
+      {imported && (
+        <Confirm
+          title="להחליף את ההתקדמות?"
+          text={`בקובץ יש ${countQuestions(Object.keys(imported.answers).length)} שענית עליהן. הוא יחליף את מה ששמור עכשיו במכשיר.`}
+          yes="החלף"
+          no="ביטול"
+          onNo={() => setImported(null)}
+          onYes={() => {
+            onImport(imported)
+            setImported(null)
+            setNote('ההתקדמות יובאה.')
+          }}
+        />
+      )}
 
       {asking && (
         <Confirm

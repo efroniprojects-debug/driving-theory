@@ -8,7 +8,6 @@ import { isMistake, type Progress } from '../lib/progress'
 import type { Filters } from '../lib/select'
 
 interface Props {
-  name: string
   progress: Progress
   examRunning: boolean
   /** ישר לתוך השיעור, בלי מסך ביניים */
@@ -20,7 +19,7 @@ interface Props {
 }
 
 /** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
-export function Home({ name, progress, examRunning, onStart, onQuick, onSetup, onExam, onSettings }: Props) {
+export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onSettings }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const learned = lessons.filter((l) => progress.lessons[l.id]?.done).length
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
@@ -29,7 +28,7 @@ export function Home({ name, progress, examRunning, onStart, onQuick, onSetup, o
     <main className="home">
       <Scene at={learned / lessons.length} party={!next} className="top">
         <div>
-          <h1>{name ? `היי ${name}` : 'היי!'}</h1>
+          <h1>היי!</h1>
           <p>
             {learned} מתוך {lessons.length} שיעורים מאחוריך
           </p>

@@ -4,19 +4,17 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "setup": "node scripts/ensure-google-services.mjs",
     "validate": "node scripts/validate-data.mjs",
     "sync:data": "node scripts/sync-data.mjs",
     "check:images": "node scripts/check-images.mjs",
-    "dev": "npm run setup && vite",
+    "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "npm run setup && npm run validate && npm run typecheck && vite build",
+    "build": "npm run validate && npm run typecheck && vite build",
     "preview": "vite preview",
     "android": "npm run build && cap sync android"
   },
   "dependencies": {
-    "@capacitor-firebase/authentication": "^9.0.0",
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
@@ -25,7 +23,6 @@
     "@capacitor/share": "^9.0.3",
     "@fontsource-variable/fredoka": "^6.0.1",
     "@fontsource-variable/rubik": "^6.0.1",
-    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
