@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Scene } from '../components/Scene'
+import { DarkButton } from '../components/ui'
 import { APK_URL, device } from '../lib/platform'
 
 const HOME_SCREEN = {
@@ -10,7 +11,7 @@ const HOME_SCREEN = {
 }
 
 /** כניסה ראשונה לאתר: להוריד ל-Android או להמשיך בדפדפן. באייפון אי אפשר להתקין APK. */
-export function Welcome({ onWeb }: { onWeb: () => void }) {
+export function Welcome({ dark, onDark, onWeb }: { dark: boolean; onDark: (dark: boolean) => void; onWeb: () => void }) {
   const [downloading, setDownloading] = useState(false)
   const on = device()
 
@@ -23,6 +24,7 @@ export function Welcome({ onWeb }: { onWeb: () => void }) {
           </p>
           <h1>הכביש מחכה לכם!</h1>
         </div>
+        <DarkButton dark={dark} onDark={onDark} />
       </Scene>
       <p className="pitch">
         תיאוריה בחינם. <strong>יוצאים לדרך!</strong>

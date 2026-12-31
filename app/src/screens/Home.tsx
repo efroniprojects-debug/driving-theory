@@ -1,6 +1,7 @@
+import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
 import { Scene } from '../components/Scene'
-import { countQuestions, IconButton } from '../components/ui'
+import { countQuestions, DarkButton, IconButton } from '../components/ui'
 import { lessons, type LessonId } from '../data/lessons'
 import { questions } from '../data/questions'
 import { lessonLook } from '../lib/look'
@@ -19,10 +20,12 @@ interface Props {
   onSigns: () => void
   onCases: () => void
   onSettings: () => void
+  dark: boolean
+  onDark: (dark: boolean) => void
 }
 
 /** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
-export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onReview, onSigns, onCases, onSettings }: Props) {
+export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onReview, onSigns, onCases, onSettings, dark, onDark }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const due = dueForReview(progress, questions).length
   const answered = Object.keys(progress.answers).length > 0
@@ -38,6 +41,7 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
             {learned} מתוך {lessons.length} שיעורים מאחוריך
           </p>
         </div>
+        <DarkButton dark={dark} onDark={onDark} />
         <IconButton icon="sliders" label="הגדרות" tour="settings" onClick={onSettings} />
       </Scene>
 
@@ -94,6 +98,8 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
           <span>לחפש ולהבין</span>
         </button>
       </div>
+
+      <ShareButton wide />
     </main>
   )
 }

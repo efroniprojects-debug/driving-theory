@@ -1,3 +1,4 @@
+import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
 import { Header } from '../components/ui'
 import { lessonLook, topicLook } from '../lib/look'
@@ -86,6 +87,8 @@ export function ReadinessScreen({ progress, onTopic, onLesson }: { progress: Pro
       ) : (
         <p className="muted">אין כרגע נושא חלש. נושא מופיע כאן אחרי 5 תשובות לפחות, אם יש בו טעויות.</p>
       )}
+
+      <ShareButton wide />
     </main>
   )
 }
@@ -106,9 +109,9 @@ function Speedometer({ percent }: { percent: number | null }) {
         <path d={arc(90, 100)} stroke="#25b59a" />
       </g>
       <g className="needle" style={{ rotate: `${((percent ?? 0) / 100) * 180}deg` }}>
-        <path d="M120 112.5 44 120l76 7.5Z" fill="#1b2340" />
+        <path d="M120 112.5 44 120l76 7.5Z" fill="var(--ink)" />
       </g>
-      <circle cx="120" cy="120" r="12" fill="#1b2340" />
+      <circle cx="120" cy="120" r="12" fill="var(--ink)" />
       {percent !== null && (
         <text x="120" y="92" textAnchor="middle">
           {percent}%

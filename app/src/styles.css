@@ -4,6 +4,12 @@
   --bg: #fff;
   --card: #fff;
   --ink: #1b2340;
+  /* טקסט על צבע מלא ובהיר, זהה בשני המצבים */
+  --on: #1b2340;
+  --quiet: #eef0f6;
+  --panel: #f3f5fa;
+  --why: #fff4c9;
+  --veil: #ffffffb0;
   --soft: #56607c;
   --line: #dfe3ee;
   --yellow: #ffd33d;
@@ -26,6 +32,23 @@
   --tone-deep: #1a9dab;
   color-scheme: light;
 }
+.dark {
+  --bg: #12172b;
+  --card: #1e2542;
+  --ink: #eef1fb;
+  --soft: #aab3d1;
+  --line: #3a4470;
+  --quiet: #2b3458;
+  --panel: #1a2140;
+  --why: #3b3520;
+  --veil: #ffffff14;
+  --road: #3d4877;
+  --good: #6fe3b6;
+  --good-soft: #14392f;
+  --bad: #ffa694;
+  --bad-soft: #472420;
+  color-scheme: dark;
+}
 .coral {
   --tone: #ff8a6b;
   --tone-soft: #ffe9e2;
@@ -45,6 +68,19 @@
   --tone: #7db8ff;
   --tone-soft: #e3f0ff;
   --tone-deep: #3f86dd;
+}
+.dark,
+.dark .sea {
+  --tone-soft: #173a46;
+}
+.dark .coral {
+  --tone-soft: #472b29;
+}
+.dark .lilac {
+  --tone-soft: #322c58;
+}
+.dark .sky {
+  --tone-soft: #1f3560;
 }
 .spacious {
   --gap: 1.5rem;
@@ -205,7 +241,7 @@ button {
   z-index: 10;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--card);
   pointer-events: none;
   animation: splash 1.1s ease-in forwards;
 }
@@ -257,6 +293,7 @@ button.tile:active:enabled,
   font-size: 1rem;
 }
 .btn.primary {
+  color: var(--on);
   --edge: var(--yellow-deep);
   border-color: var(--yellow);
   background: var(--yellow);
@@ -272,13 +309,13 @@ button.tile:active:enabled,
 .btn:disabled {
   cursor: default;
   color: var(--soft);
-  background: #eef0f6;
-  border-color: #eef0f6;
+  background: var(--quiet);
+  border-color: var(--quiet);
   box-shadow: none;
 }
 .btn.danger {
   color: var(--bad);
-  --edge: #f3bdb2;
+  --edge: color-mix(in srgb, var(--bad) 40%, var(--card));
 }
 .round {
   flex: none;
@@ -288,7 +325,7 @@ button.tile:active:enabled,
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #eef0f6;
+  background: var(--quiet);
 }
 /* הלוגו בפינה, בכל מסך */
 /* גודל קבוע בפיקסלים: כשהטקסט מוגדל, המקום נשאר לתוכן */
@@ -305,13 +342,16 @@ button.tile:active:enabled,
   height: auto;
   border-radius: 13px;
 }
+.btn:has(> .icon),
 a.btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  color: inherit;
   text-decoration: none;
+}
+a.btn:not(.primary) {
+  color: inherit;
 }
 .chips {
   display: flex;
@@ -326,6 +366,7 @@ a.btn {
   font-weight: 500;
 }
 .chip[aria-pressed='true'] {
+  color: var(--on);
   --edge: var(--tone-deep);
   background: var(--tone);
 }
@@ -366,6 +407,7 @@ a.btn {
   flex: 1;
 }
 .badge {
+  color: var(--on);
   flex: none;
   width: 2.9rem;
   height: 2.9rem;
@@ -459,16 +501,21 @@ a.btn {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.7rem;
+  gap: min(0.7rem, 10px);
   padding: calc(1.1rem + var(--top)) 1.1rem 0;
 }
 .scene-text h1 {
   font-size: 2.1rem;
 }
-.scene-text .round + .brand {
+.scene-text .round + :is(.round, .brand) {
   margin-inline-start: 0;
 }
 .scene-text .round {
+  /* קבוע בפיקסלים כמו הלוגו, כדי ששלושתם ייכנסו גם בטקסט ענק */
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 18px;
   margin-inline-start: auto;
   background: #ffffffc4;
 }
@@ -544,6 +591,7 @@ button.tile {
   box-shadow: none;
 }
 .tile[aria-pressed='true'] {
+  color: var(--on);
   border-color: var(--ink);
   background: var(--tone);
   box-shadow: 0 0.25rem 0 var(--ink);
@@ -572,7 +620,7 @@ button.tile {
   display: flex;
   justify-content: center;
   padding: 0.35rem 0.4rem calc(0.35rem + var(--bottom));
-  background: #fff;
+  background: var(--card);
   border-top: 2px solid var(--line);
 }
 .tabs button {
@@ -603,6 +651,7 @@ button.tile {
   font-weight: 600;
 }
 .tabs [aria-current] .tab-icon {
+  color: var(--on);
   background: var(--yellow);
 }
 #root:has(.tabs) .banner {
@@ -636,7 +685,7 @@ button.tile {
   flex: none;
   padding: 0.15rem 0.8rem;
   border-radius: 1rem;
-  background: #fff;
+  background: var(--card);
   font-family: var(--display);
   font-weight: 600;
 }
@@ -694,9 +743,9 @@ button.tile {
   height: 3.8rem;
   display: grid;
   place-items: center;
-  border: 4px solid #fff;
+  border: 4px solid var(--card);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   color: var(--soft);
   font-family: var(--display);
   font-size: 1.3rem;
@@ -705,9 +754,10 @@ button.tile {
 }
 .stop.done .node {
   background: var(--tone);
-  color: var(--ink);
+  color: var(--on);
 }
 .stop.now .node {
+  color: var(--on);
   background: var(--yellow);
   padding: 0.3rem;
   animation: pulse 1.8s ease-in-out infinite;
@@ -732,7 +782,7 @@ button.tile {
 .stop.now .label {
   padding: 0.6rem 0.9rem;
   border-radius: 1rem;
-  background: #fff;
+  background: var(--card);
 }
 
 /* שיעור */
@@ -769,7 +819,8 @@ button.tile {
 }
 .step .badge {
   grid-row: span 2;
-  background: #eef0f6;
+  color: inherit;
+  background: var(--quiet);
 }
 .step strong {
   font-size: 1.2rem;
@@ -783,9 +834,11 @@ button.tile {
   grid-row: 1 / 3;
 }
 .step.done .badge {
+  color: var(--on);
   background: var(--good-fill);
 }
 .step.now {
+  color: var(--on);
   --edge: var(--yellow-deep);
   border-color: var(--yellow);
   background: var(--yellow);
@@ -810,7 +863,7 @@ button.tile {
   width: 100%;
   padding: 0.8rem 1rem;
   border-radius: var(--round);
-  background: #fff4c9;
+  background: var(--why);
 }
 .why strong {
   display: flex;
@@ -879,7 +932,7 @@ button.tile {
   display: grid;
   place-items: center;
   border-radius: 0.7rem;
-  background: #eef0f6;
+  background: var(--quiet);
   font-family: var(--display);
   font-weight: 600;
   line-height: 1;
@@ -889,6 +942,7 @@ button.tile {
   background: var(--tone-soft);
 }
 .option.chosen .mark {
+  color: var(--on);
   background: var(--tone);
 }
 .option.right {
@@ -897,6 +951,7 @@ button.tile {
   animation: pop 0.35s;
 }
 .option.right .mark {
+  color: var(--on);
   background: var(--good-fill);
 }
 .option.wrong {
@@ -905,6 +960,7 @@ button.tile {
   animation: shake 0.35s;
 }
 .option.wrong .mark {
+  color: var(--on);
   background: var(--bad-fill);
 }
 @keyframes pop {
@@ -935,7 +991,7 @@ button.tile {
   background: var(--bad-soft);
 }
 .feedback .why {
-  background: #ffffffb0;
+  background: var(--veil);
 }
 .verdict {
   display: flex;
@@ -949,7 +1005,7 @@ button.tile {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--on);
   font-size: 1.05rem;
 }
 .verdict.good span {
@@ -964,7 +1020,7 @@ button.tile {
   justify-items: start;
 }
 .tag {
-  background: #ffffffb0;
+  background: var(--veil);
   border-radius: 0.6rem;
   padding: 0.15rem 0.7rem;
   font-size: 1rem;
@@ -977,7 +1033,7 @@ button.tile {
   padding: 0.3rem 1rem;
   border: 0;
   border-radius: 1.6rem;
-  background: #eef0f6;
+  background: var(--quiet);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -995,7 +1051,7 @@ button.tile {
   border: 0;
   border-radius: 0.8rem;
   overflow: hidden;
-  background: var(--card);
+  background: #fff;
   cursor: zoom-in;
   font: inherit;
 }
@@ -1053,7 +1109,7 @@ dialog::backdrop {
   margin: auto auto 0;
   padding: 1.5rem 1.2rem calc(1.5rem + var(--bottom));
   border-radius: 1.8rem 1.8rem 0 0;
-  background: #fff;
+  background: var(--card);
 }
 .confirm[open] {
   display: grid;
@@ -1115,7 +1171,7 @@ dialog::backdrop {
   gap: 0.4rem;
   padding: 1.3rem 1.1rem;
   border-radius: 1.8rem;
-  background: #f3f5fa;
+  background: var(--panel);
   text-align: center;
 }
 .speedo {
@@ -1125,7 +1181,7 @@ dialog::backdrop {
   font: 600 34px var(--display);
   fill: var(--ink);
   paint-order: stroke;
-  stroke: #f3f5fa;
+  stroke: var(--panel);
   stroke-width: 8px;
 }
 .needle {
@@ -1200,7 +1256,7 @@ dialog::backdrop {
   padding: 0 1rem;
   border: 2px solid var(--ink);
   border-radius: 1.7rem;
-  background: #fff;
+  background: var(--card);
 }
 .search input {
   flex: 1;
@@ -1243,7 +1299,7 @@ dialog::backdrop {
   overflow: hidden;
   border-radius: 0.8rem;
   background: #fff;
-  color: var(--soft);
+  color: #56607c;
 }
 .thumb img {
   width: 100%;
@@ -1393,7 +1449,7 @@ dialog::backdrop {
   margin-inline: auto;
   padding: 1.1rem;
   border-radius: 1.4rem;
-  background: #fff;
+  background: var(--card);
 }
 .bubble p {
   font-size: 1.15rem;
@@ -1409,4 +1465,54 @@ dialog::backdrop {
 }
 .bubble .btn {
   width: auto;
+}
+
+/* מצב כהה: הנוף עובר ללילה */
+.dark .scene {
+  background: linear-gradient(#161d40, #2c3a72);
+}
+.dark .scene .round {
+  background: #ffffff24;
+}
+.dark .sun {
+  fill: #f6f0d2;
+}
+.dark .clouds {
+  opacity: 0.16;
+}
+.dark .hills {
+  filter: brightness(0.5) saturate(0.8);
+}
+.dark .finish path:first-child {
+  stroke: #cfd6ee;
+}
+.dark .cover {
+  background: var(--tone-soft);
+}
+.dark .cover .round {
+  background: #ffffff24;
+}
+.dark .cover .badge {
+  background: var(--tone);
+}
+.dark .path li > svg path:not(.lane) {
+  stroke: #4a5584;
+}
+.dark .path li > .driven path:not(.lane) {
+  stroke: #6b78b0;
+}
+.dark .sign svg {
+  filter: none;
+}
+.dark .junction {
+  filter: brightness(0.86);
+}
+.dark .spot {
+  box-shadow: 0 0 0 200vmax #060913c7;
+}
+.dark :is(.bubble, .confirm) {
+  border: 2px solid var(--line);
+}
+.license {
+  max-width: 24rem;
 }

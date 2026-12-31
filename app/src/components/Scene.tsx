@@ -42,26 +42,28 @@ export function Scene({ at, party, className = '', children }: Props) {
             <stop offset="1" stopColor="#179a86" />
           </linearGradient>
         </defs>
-        <circle cx="92" cy="84" r="46" fill="#ffe58a" opacity=".55" />
-        <circle cx="92" cy="84" r="31" fill="#ffd33d" />
+        <circle className="sun" cx="92" cy="84" r="46" fill="#ffe58a" opacity=".55" />
+        <circle className="sun" cx="92" cy="84" r="31" fill="#ffd33d" />
         <g className="clouds" fill="#fff">
           <path transform="translate(-72 26)" d="M250 62a13 13 0 0 1 24-7 17 17 0 0 1 32 4 11 11 0 0 1 2 21h-55a9 9 0 0 1-3-18Z" />
           <path transform="translate(300 74)" d="M20 40a8 8 0 0 1 15-4 11 11 0 0 1 21 3 7 7 0 0 1 1 13H22a6 6 0 0 1-2-12Z" opacity=".8" />
         </g>
-        <path d="M0 150c40-42 82-46 128-12 34-40 88-58 140-18 40-30 88-28 132 8v102H0Z" fill="url(#hill-far)" />
-        <path d="M0 178c52-32 104-32 160-6 60-34 150-40 240 0v58H0Z" fill="url(#hill-near)" />
-        <path d="M160 172c60-34 150-40 240 0v10c-90-38-170-34-226-4Z" fill="#4fcfae" />
-        {[
-          [208, 1],
-          [232, 0.72],
-          [352, 1.1],
-        ].map(([x, s]) => (
-          <g key={x} transform={`translate(${x} 188) scale(${s})`}>
-            <path d="M-2 0h4v-16h-4Z" fill="#7a4a34" />
-            <path d="M0-52c11 0 17 12 15 23-1 9-8 13-15 13s-14-4-15-13C-17-40-11-52 0-52Z" fill="#0f7d72" />
-            <path d="M0-52c-11 0-17 12-15 23 1 9 8 13 15 13-7-8-8-26 0-36Z" fill="#17988a" />
-          </g>
-        ))}
+        <g className="hills">
+          <path d="M0 150c40-42 82-46 128-12 34-40 88-58 140-18 40-30 88-28 132 8v102H0Z" fill="url(#hill-far)" />
+          <path d="M0 178c52-32 104-32 160-6 60-34 150-40 240 0v58H0Z" fill="url(#hill-near)" />
+          <path d="M160 172c60-34 150-40 240 0v10c-90-38-170-34-226-4Z" fill="#4fcfae" />
+          {[
+            [208, 1],
+            [232, 0.72],
+            [352, 1.1],
+          ].map(([x, s]) => (
+            <g key={x} transform={`translate(${x} 188) scale(${s})`}>
+              <path d="M-2 0h4v-16h-4Z" fill="#7a4a34" />
+              <path d="M0-52c11 0 17 12 15 23-1 9-8 13-15 13s-14-4-15-13C-17-40-11-52 0-52Z" fill="#0f7d72" />
+              <path d="M0-52c-11 0-17 12-15 23 1 9 8 13 15 13-7-8-8-26 0-36Z" fill="#17988a" />
+            </g>
+          ))}
+        </g>
         <path d="M0 186h400v44H0Z" fill="#2c3557" />
         <path d="M0 186h400v4H0Z" fill="#f4f6fb" />
         <path d="M0 210h400" stroke="#ffd33d" strokeWidth="4" strokeDasharray="22 16" />

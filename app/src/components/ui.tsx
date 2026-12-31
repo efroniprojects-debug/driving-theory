@@ -28,6 +28,11 @@ export const IconButton = ({ icon, label, tour, onClick }: { icon: IconName; lab
   </button>
 )
 
+/** מעבר מהיר בין בהיר לכהה */
+export const DarkButton = ({ dark, onDark }: { dark: boolean; onDark: (dark: boolean) => void }) => (
+  <IconButton icon={dark ? 'sun' : 'moon'} label={dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'} onClick={() => onDark(!dark)} />
+)
+
 /** מסכים שנמצאים בסרגל התחתון לא צריכים כפתור חזרה. */
 export function Header({ title, onBack }: { title: string; onBack?: () => void }) {
   return (

@@ -24,7 +24,7 @@ import { ReadinessScreen } from './screens/Readiness'
 import { ExamResult } from './screens/ExamResult'
 import { Signs } from './screens/Signs'
 import { Welcome } from './screens/Welcome'
-import { applyDisplay, defaultDisplay, Settings, type Display } from './screens/Settings'
+import { applyDisplay, defaultDisplay, firstDisplay, Settings, type Display } from './screens/Settings'
 
 type Screen =
   | { name: 'home' }
@@ -42,7 +42,7 @@ type Screen =
 const BANNER = 'המאגר הרשמי, הושווה למאגר 2026. לפני המבחן ודא שינויים'
 
 export function App() {
-  const [display, setDisplay] = useState<Display>(defaultDisplay)
+  const [display, setDisplay] = useState<Display>(firstDisplay)
   const [progress, setProgress] = useState<Progress | null>(null)
   const [exam, setExam] = useState<ExamState | null>(null)
   const [welcome, setWelcome] = useState(false)
@@ -62,6 +62,12 @@ export function App() {
 
   useEffect(() => applyDisplay(display), [display])
   useEffect(() => void window.scrollTo(0, 0), [screen])
+
+  const updateDisplay = (d: Display) => {
+    setDisplay(d)
+    void save('display', d)
+  }
+  const onDark = (dark: boolean) => updateDisplay({ ...display, dark })
 
   const updateProgress = (p: Progress) => {
     setProgress(p)
@@ -88,6 +94,8 @@ export function App() {
       <>
         {splash}
         <Welcome
+          dark={display.dark}
+          onDark={onDark}
           onWeb={() => {
             void save('welcomed', true)
             setWelcome(false)
@@ -137,6 +145,8 @@ export function App() {
             onSigns={() => setScreen({ name: 'signs' })}
             onCases={() => setScreen({ name: 'cases', round: shuffle(cases) })}
             onSettings={() => setScreen({ name: 'settings' })}
+            dark={display.dark}
+            onDark={onDark}
           />
         )
       case 'setup':
@@ -251,10 +261,7 @@ export function App() {
           <Settings
             display={display}
             progress={progress}
-            onDisplay={(d) => {
-              setDisplay(d)
-              void save('display', d)
-            }}
+            onDisplay={updateDisplay}
             onBack={home}
             onTour={() => tourStep(0)}
             onImport={(p) => {

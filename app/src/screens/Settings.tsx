@@ -1,6 +1,8 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useRef, useState } from 'react'
 import { CONTACT, MAILTO } from '../components/Contact'
 import { Confirm, countQuestions, Header } from '../components/ui'
+import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
 import { questions } from '../data/questions'
 import { APK_URL, device, inBrowser } from '../lib/platform'
@@ -10,13 +12,21 @@ import type { Progress } from '../lib/progress'
 export interface Display {
   scale: number
   spacious: boolean
+  dark: boolean
 }
-export const defaultDisplay: Display = { scale: 1, spacious: false }
+export const defaultDisplay: Display = { scale: 1, spacious: false, dark: false }
+/** index.html כבר צבע את המסך לפי הבחירה האחרונה, כדי שלא יהבהב לבן בפתיחה */
+export const firstDisplay = (): Display => ({ ...defaultDisplay, dark: document.documentElement.classList.contains('dark') })
 
 export function applyDisplay(d: Display) {
   const root = document.documentElement
   root.style.fontSize = `${d.scale * 100}%`
   root.classList.toggle('spacious', d.spacious)
+  root.classList.toggle('dark', d.dark)
+  localStorage.setItem('dark', d.dark ? '1' : '')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', d.dark ? '#12172b' : '#ffffff')
+  // הסמלים של Android בשורת המצב: בהירים על רקע כהה
+  if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: d.dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch((e) => console.warn('bars', e))
 }
 
 const SCALES: [number, string][] = [
@@ -60,6 +70,17 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
   return (
     <main className="settings">
       <Header title="הגדרות" onBack={onBack} />
+      <fieldset>
+        <legend>מראה</legend>
+        <div className="chips">
+          <button className="chip" aria-pressed={!display.dark} onClick={() => onDisplay({ ...display, dark: false })}>
+            בהיר
+          </button>
+          <button className="chip" aria-pressed={display.dark} onClick={() => onDisplay({ ...display, dark: true })}>
+            כהה
+          </button>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>גודל טקסט</legend>
         <div className="chips">
@@ -122,6 +143,7 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
         </a>
       )}
 
+      <ShareButton />
       <button className="btn" onClick={onTour}>
         סיור קצר באפליקציה
       </button>
@@ -136,6 +158,7 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
           יצירת קשר
         </a>
         <bdi className="address">{CONTACT}</bdi>
+        <p className="muted license">© 2026 Efroni Projects. חינם לשימוש. אסור שימוש מסחרי, ואסור להפיץ בשם אחר.</p>
         <p className="muted">גרסה {__APP_VERSION__}</p>
       </footer>
 
