@@ -1,3 +1,4 @@
+import { Brand } from './Contact'
 import type { ReactNode } from 'react'
 
 /** מכונית הלימוד, עם שלט ה"ל" על הגג. נוסעת שמאלה, בכיוון הקריאה. */
@@ -74,7 +75,10 @@ export function Scene({ at, party, className = '', children }: Props) {
         <Car />
       </div>
       {party && <Confetti />}
-      {children && <div className="scene-text">{children}</div>}
+      <div className="scene-text">
+        {children}
+        <Brand />
+      </div>
     </div>
   )
 }
