@@ -290,6 +290,29 @@ button.tile:active:enabled,
   border-radius: 50%;
   background: #eef0f6;
 }
+/* הלוגו בפינה, בכל מסך */
+/* גודל קבוע בפיקסלים: כשהטקסט מוגדל, המקום נשאר לתוכן */
+.brand {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+}
+.brand img {
+  width: 43px;
+  height: auto;
+  border-radius: 13px;
+}
+a.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -436,13 +459,17 @@ button.tile:active:enabled,
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 0.7rem;
   padding: calc(1.1rem + var(--top)) 1.1rem 0;
 }
 .scene-text h1 {
   font-size: 2.1rem;
 }
+.scene-text .round + .brand {
+  margin-inline-start: 0;
+}
 .scene-text .round {
+  margin-inline-start: auto;
   background: #ffffffc4;
 }
 .confetti i {
@@ -589,6 +616,7 @@ button.tile {
 }
 .unit summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
   padding: 0.8rem;
@@ -599,7 +627,7 @@ button.tile {
   display: none;
 }
 .unit summary strong {
-  min-width: 0;
+  min-width: min-content;
   flex: 1;
   font-size: 1.3rem;
   line-height: 1.25;
@@ -710,7 +738,6 @@ button.tile {
 /* שיעור */
 .cover {
   display: grid;
-  justify-items: start;
   gap: 0.5rem;
   margin: calc((var(--gap) + var(--top)) * -1) -1.1rem 0;
   padding: calc(var(--gap) + var(--top)) 1.1rem 1.4rem;
@@ -1230,11 +1257,7 @@ dialog::backdrop {
   text-align: center;
 }
 .about .btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: inherit;
-  text-decoration: none;
+  justify-self: center;
 }
 .about .address {
   font-size: min(1rem, 4.6vw);
