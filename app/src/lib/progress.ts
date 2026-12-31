@@ -16,6 +16,13 @@ export interface ExamRecord {
   wrongIds: number[]
 }
 
+export interface LessonProgress {
+  /** הצעד שבו עצרו באמצע השיעור */
+  step: number
+  done: boolean
+  signsDone?: boolean
+}
+
 export interface Progress {
   answers: Record<number, AnswerRecord>
   /** התוצאות האחרונות לפי סדר, החדשה בסוף */
@@ -23,12 +30,13 @@ export interface Progress {
   streak: number
   bestStreak: number
   exams: ExamRecord[]
+  lessons: Record<string, LessonProgress>
 }
 
 export const RECENT_LIMIT = 100
 const EXAMS_LIMIT = 50
 
-export const emptyProgress = (): Progress => ({ answers: {}, recent: [], streak: 0, bestStreak: 0, exams: [] })
+export const emptyProgress = (): Progress => ({ answers: {}, recent: [], streak: 0, bestStreak: 0, exams: [], lessons: {} })
 
 export function recordAnswer(p: Progress, id: number, correct: boolean, now = Date.now()): Progress {
   const prev = p.answers[id]
@@ -54,6 +62,14 @@ export const recordExam = (p: Progress, exam: ExamRecord): Progress => ({
   ...p,
   exams: [...p.exams, exam].slice(-EXAMS_LIMIT),
 })
+
+export const updateLesson = (p: Progress, id: string, change: Partial<LessonProgress>): Progress => ({
+  ...p,
+  lessons: { ...p.lessons, [id]: { ...(p.lessons[id] ?? { step: 0, done: false }), ...change } },
+})
+
+/** כמה מהשאלות ענה עליהן נכון בפעם האחרונה */
+export const correctCount = (p: Progress, qs: Question[]) => qs.filter((q) => p.answers[q.id]?.lastCorrect).length
 
 export const isMistake = (p: Progress, id: number) => p.answers[id]?.lastCorrect === false
 

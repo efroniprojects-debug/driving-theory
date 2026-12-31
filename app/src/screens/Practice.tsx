@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MistakeList, Options, Rationale, Road, type Miss } from '../components/ui'
 import { QuestionImage } from '../components/QuestionImage'
+import { getLesson, lessonOf, type LessonId } from '../data/lessons'
 import type { Question } from '../data/questions'
 import { useBack } from '../lib/back'
 
@@ -8,10 +9,11 @@ interface Props {
   round: Question[]
   onAnswer: (q: Question, correct: boolean) => void
   onAgain: () => void
+  onLesson: (id: LessonId) => void
   onExit: () => void
 }
 
-export function Practice({ round, onAnswer, onAgain, onExit }: Props) {
+export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) {
   const [index, setIndex] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
   const [right, setRight] = useState(0)
@@ -27,6 +29,12 @@ export function Practice({ round, onAnswer, onAgain, onExit }: Props) {
 
   if (!q) {
     const answered = right + misses.length
+    // השיעורים שבהם נפלו הכי הרבה טעויות בסבב הזה
+    const review = Object.entries(Object.groupBy(misses, (m) => lessonOf(m.question.id) ?? ''))
+      .filter(([id]) => id)
+      .sort((a, b) => b[1]!.length - a[1]!.length)
+      .slice(0, 2)
+      .map(([id]) => getLesson(id as LessonId))
     return (
       <main>
         <h1>הסבב הסתיים</h1>
@@ -34,13 +42,20 @@ export function Practice({ round, onAnswer, onAgain, onExit }: Props) {
           {right} <small>מתוך {answered} נכונות</small>
         </p>
         <button className="btn primary" onClick={onAgain}>
-          עוד 10 שאלות
+          עוד סבב
         </button>
         <button className="btn" onClick={onExit}>
-          למסך הבית
+          סיום
         </button>
         {misses.length > 0 && (
           <>
+            <h2>כדאי לרענן</h2>
+            {review.map((l) => (
+              <button key={l.id} className="btn item" onClick={() => onLesson(l.id)}>
+                <strong>{l.title}</strong>
+                <span>לשיעור</span>
+              </button>
+            ))}
             <h2>כדאי לעבור על אלה</h2>
             <MistakeList items={misses} />
           </>

@@ -101,7 +101,7 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
       {asking && (
         <Confirm
           title="לאפס את ההתקדמות?"
-          text="כל התשובות, הטעויות והסימולציות יימחקו מהמכשיר. אי אפשר לבטל את זה."
+          text="כל השיעורים, התשובות, הטעויות והסימולציות יימחקו מהמכשיר. אי אפשר לבטל את זה."
           yes="אפס הכול"
           no="לא, להשאיר"
           onNo={() => setAsking(false)}

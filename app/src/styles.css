@@ -469,3 +469,93 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--gap) * 0.65);
+}
+.rule {
+  font-size: 1.3rem;
+}
+.why {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.8rem;
+  background: var(--blue-soft);
+}
+.why strong {
+  color: var(--blue);
+}
+.source {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.signs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.sign {
+  margin: 0;
+  width: 4.5rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.sign svg {
+  display: block;
+  width: 100%;
+}
+.unit {
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+.unit summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 2rem;
+  cursor: pointer;
+  font-size: 1.15rem;
+}
+.unit > p {
+  margin: 0.4rem 0 0.8rem;
+}
+.lesson {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.8rem;
+}
+.lesson > span:last-child {
+  display: grid;
+}
+.lesson.primary span {
+  color: inherit;
+}
+.lesson.primary .mark {
+  background: #fff;
+  color: var(--blue);
+}
+.lesson.next {
+  border-color: var(--blue);
+  border-width: 2.5px;
+}
+.item .mark {
+  color: var(--ink);
+  font-weight: 700;
+}
+.item .mark.done {
+  background: var(--good);
+  color: #fff;
+}
+.recap li {
+  display: grid;
+}
+.lesson:not(.primary) strong {
+  color: var(--ink);
+}

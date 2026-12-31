@@ -13,8 +13,11 @@ export interface Question {
   ruleOrSignRef: string
 }
 
-/** שאלות שאי אפשר לענות עליהן בלי תמונה, והתמונה שלהן חסרה במאגר המקורי. לא נכנסות לתרגול ולסימולציה. */
-const UNANSWERABLE = new Set([516, 550, 1210])
+/** שאלות שאי אפשר לענות עליהן בלי תמונה, והתמונה שלהן חסרה במאגר המקורי. */
+const UNANSWERABLE = [516, 550, 1210]
+/** שאלות על תקופת הליווי שהתשובה במאגר מ-2021 כבר אינה החוק. המידע העדכני נמצא בשיעור "נהג חדש ומלווה". */
+const OUTDATED = [226, 1102]
+const HIDDEN = new Set([...UNANSWERABLE, ...OUTDATED])
 
 const isUrl = (u: unknown): u is string => typeof u === 'string' && /^https:\/\/\S+$/.test(u)
 
@@ -23,7 +26,7 @@ export const allQuestions: Question[] = (raw as Question[]).map((q) => ({
   imageUrl: isUrl(q.imageUrl) ? q.imageUrl : null,
 }))
 
-export const questions = allQuestions.filter((q) => !UNANSWERABLE.has(q.id))
+export const questions = allQuestions.filter((q) => !HIDDEN.has(q.id))
 export const topics = [...new Set(questions.map((q) => q.topic))]
 
 const byId = new Map(questions.map((q) => [q.id, q]))

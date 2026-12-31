@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NotAllowedError, restoreSession, signOut, type Account } from './auth/auth'
+import { lessonQuestions, type LessonId } from './data/lessons'
 import { getQuestions, questions, type Question } from './data/questions'
 import { useBack } from './lib/back'
 import { gradeExam, startExam, type ExamState } from './lib/exam'
-import { emptyProgress, recordAnswer, type ExamRecord, type Progress } from './lib/progress'
+import { emptyProgress, recordAnswer, updateLesson, type ExamRecord, type Progress } from './lib/progress'
 import { noFilters, pickExam, pickPractice, type Filters } from './lib/select'
 import { load, remove, save } from './lib/storage'
 import { Exam } from './screens/Exam'
+import { Flashcards } from './screens/Flashcards'
 import { Home } from './screens/Home'
+import { Learn } from './screens/Learn'
+import { LessonHub } from './screens/LessonHub'
+import { LessonPlayer } from './screens/LessonPlayer'
 import { Login } from './screens/Login'
 import { Practice } from './screens/Practice'
 import { PracticeSetup } from './screens/PracticeSetup'
@@ -18,7 +23,9 @@ import { applyDisplay, defaultDisplay, Settings, type Display } from './screens/
 type Screen =
   | { name: 'home' }
   | { name: 'setup'; filters: Filters }
-  | { name: 'practice'; round: Question[]; key: number }
+  | { name: 'learn' }
+  | { name: 'lesson' | 'cards' | 'flashcards'; id: LessonId }
+  | { name: 'practice'; round: Question[]; key: number; lesson?: LessonId }
   | { name: 'exam' }
   | { name: 'result'; exam: ExamState; record: ExamRecord }
   | { name: 'readiness' }
@@ -113,11 +120,15 @@ function Main({ account, display, onDisplay, onSignOut }: MainProps) {
 
   const home = () => setScreen({ name: 'home' })
   // בזמן תרגול וסימולציה המסכים עצמם מטפלים בחזרה, כדי לשאול לפני יציאה
-  useBack(home, !['home', 'practice', 'exam'].includes(screen.name))
+  useBack(home, !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards'].includes(screen.name))
 
   if (!progress) return <main className="center" aria-busy="true" />
 
-  const practice = (round: Question[]) => round.length && setScreen({ name: 'practice', round, key: Date.now() })
+  const practice = (round: Question[], lesson?: LessonId) => round.length && setScreen({ name: 'practice', round, key: Date.now(), lesson })
+  const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), id)
+  const openLesson = (id: LessonId) => setScreen({ name: 'lesson', id })
+  const learn = () => setScreen({ name: 'learn' })
+  const answer = (q: Question, correct: boolean) => updateProgress(recordAnswer(progress, q.id, correct))
   const quick = () => practice(pickPractice(questions, progress, 10))
 
   switch (screen.name) {
@@ -127,6 +138,8 @@ function Main({ account, display, onDisplay, onSignOut }: MainProps) {
           name={account.name}
           progress={progress}
           examRunning={exam !== null}
+          onLesson={openLesson}
+          onLearn={learn}
           onQuick={quick}
           onSetup={(f) => setScreen({ name: 'setup', filters: { ...noFilters, ...f } })}
           onExam={() => {
@@ -151,9 +164,45 @@ function Main({ account, display, onDisplay, onSignOut }: MainProps) {
         <Practice
           key={screen.key}
           round={screen.round}
-          onAnswer={(q, correct) => updateProgress(recordAnswer(progress, q.id, correct))}
-          onAgain={quick}
-          onExit={home}
+          onAnswer={answer}
+          onAgain={() => (screen.lesson ? practiceLesson(screen.lesson) : quick())}
+          onLesson={openLesson}
+          onExit={() => (screen.lesson ? openLesson(screen.lesson) : home())}
+        />
+      )
+    case 'learn':
+      return <Learn progress={progress} onBack={home} onLesson={openLesson} />
+    case 'lesson':
+      return (
+        <LessonHub
+          key={screen.id}
+          id={screen.id}
+          progress={progress}
+          onBack={learn}
+          onCards={() => setScreen({ name: 'cards', id: screen.id })}
+          onFlashcards={() => setScreen({ name: 'flashcards', id: screen.id })}
+          onPractice={() => practiceLesson(screen.id)}
+          onNext={openLesson}
+        />
+      )
+    case 'cards':
+      return (
+        <LessonPlayer
+          id={screen.id}
+          start={progress.lessons[screen.id]?.step ?? 0}
+          onStep={(step) => updateProgress(updateLesson(progress, screen.id, { step }))}
+          onAnswer={answer}
+          onDone={() => updateProgress(updateLesson(progress, screen.id, { step: 0, done: true }))}
+          onPractice={() => practiceLesson(screen.id)}
+          onExit={() => openLesson(screen.id)}
+        />
+      )
+    case 'flashcards':
+      return (
+        <Flashcards
+          id={screen.id}
+          onDone={() => updateProgress(updateLesson(progress, screen.id, { signsDone: true }))}
+          onExit={() => openLesson(screen.id)}
         />
       )
     case 'exam':

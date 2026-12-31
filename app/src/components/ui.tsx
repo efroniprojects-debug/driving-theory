@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Question } from '../data/questions'
+import { reasonFor } from '../data/reasons'
 import { QuestionImage } from './QuestionImage'
 
 export const countQuestions = (n: number) => (n === 1 ? 'שאלה אחת' : `${n} שאלות`)
@@ -64,11 +65,22 @@ export function Options({
   )
 }
 
+export function Why({ children }: { children: ReactNode }) {
+  return (
+    <div className="why">
+      <strong>למה?</strong>
+      <p>{children}</p>
+    </div>
+  )
+}
+
 export function Rationale({ question, children }: { question: Question; children?: ReactNode }) {
+  const reason = reasonFor(question)
   return (
     <div className="rationale">
       {children}
       <p>{question.rationale}</p>
+      {reason && <Why>{reason}</Why>}
       {question.ruleOrSignRef && <span className="tag">תמרור / תקנה: {question.ruleOrSignRef}</span>}
     </div>
   )

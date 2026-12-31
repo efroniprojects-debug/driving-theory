@@ -1,16 +1,53 @@
 import { describe, expect, it } from 'vitest'
 import { isAllowed } from '../auth/allowlist'
-import { allQuestions, questions } from '../data/questions'
+import lessonIds from '../data/lesson-questions.json'
+import { flashcards, lessonQuestions, lessons } from '../data/lessons'
+import { allQuestions, getQuestion, questions } from '../data/questions'
+import { reasonFor } from '../data/reasons'
 import { gradeExam, startExam } from './exam'
 import { toCsv } from './export'
-import { emptyProgress, readiness, recordAnswer, topicStats, weakTopics } from './progress'
+import { emptyProgress, readiness, recordAnswer, topicStats, updateLesson, weakTopics } from './progress'
 import { applyFilters, noFilters, pickExam, pickPractice, pickReplacement } from './select'
 
 describe('data', () => {
-  it('keeps every question except those that need a missing image', () => {
+  it('keeps every question except those with a missing image or an outdated answer', () => {
     expect(allQuestions).toHaveLength(1273)
-    expect(questions).toHaveLength(1270)
+    expect(questions).toHaveLength(1268)
     expect(questions.every((q) => q.imageUrl === null || q.imageUrl.startsWith('https://'))).toBe(true)
+  })
+})
+
+describe('lessons', () => {
+  it('assigns every question to exactly one existing lesson', () => {
+    const ids = Object.values(lessonIds).flat()
+    expect(ids.toSorted((a, b) => a - b)).toEqual(questions.map((q) => q.id).toSorted((a, b) => a - b))
+    expect(Object.keys(lessonIds).toSorted()).toEqual(lessons.map((l) => l.id).toSorted())
+    for (const l of lessons) expect(lessonQuestions(l.id).length).toBeGreaterThanOrEqual(8)
+  })
+  it('keeps lessons short, explained, and checked by a question of the same lesson', () => {
+    for (const l of lessons) {
+      expect(l.cards.length).toBeLessThanOrEqual(6)
+      for (const c of l.cards) {
+        expect(c.rule.split(' ').length, c.title).toBeLessThanOrEqual(36)
+        expect(c.why.split(' ').length, c.title).toBeLessThanOrEqual(32)
+        if (c.check) expect(getQuestion(c.check), c.title).toBeDefined()
+      }
+    }
+  })
+  it('explains the checked questions, and never shows an empty reason', () => {
+    for (const c of lessons.flatMap((l) => l.cards)) if (c.check) expect(reasonFor(getQuestion(c.check)!)).toBe(c.why)
+    const explained = questions.map(reasonFor).filter((r) => r !== undefined)
+    expect(explained.length).toBeGreaterThan(500)
+    expect(explained.every((r) => r.length > 20)).toBe(true)
+  })
+  it('builds flashcards with a unique image each', () => {
+    const cards = flashcards('signs-warning')
+    expect(cards.length).toBeGreaterThan(10)
+    expect(new Set(cards.map((c) => c.image)).size).toBe(cards.length)
+  })
+  it('remembers the lesson step and completion', () => {
+    const p = updateLesson(updateLesson(emptyProgress(), 'speed', { step: 3 }), 'speed', { done: true })
+    expect(p.lessons.speed).toEqual({ step: 3, done: true })
   })
 })
 
