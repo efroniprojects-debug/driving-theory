@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Confirm, countQuestions, Header } from '../components/ui'
+import { Icon } from '../components/Icon'
 import { questions } from '../data/questions'
 import { exportFile, fromJson, saveFile, toCsv, toJson } from '../lib/export'
 import type { Progress } from '../lib/progress'
@@ -15,6 +16,8 @@ export function applyDisplay(d: Display) {
   root.style.fontSize = `${d.scale * 100}%`
   root.classList.toggle('spacious', d.spacious)
 }
+
+const CONTACT = 'efroniprojects@gmail.com'
 
 const SCALES: [number, string][] = [
   [1, 'רגיל'],
@@ -111,7 +114,18 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
         </p>
       )}
 
-      <img className="logo small" src="/logo.webp" alt="Efroni Projects" width="720" height="754" />
+      <footer className="about">
+        <img className="logo small" src="/logo.webp" alt="" width="720" height="754" />
+        <strong>
+          <bdi>Efroni Projects 2025</bdi>
+        </strong>
+        <a className="btn" href={`mailto:${CONTACT}?subject=${encodeURIComponent(`תיאוריה בדרך, גרסה ${__APP_VERSION__}`)}`}>
+          <Icon name="mail" />
+          יצירת קשר
+        </a>
+        <bdi className="address">{CONTACT}</bdi>
+        <p className="muted">גרסה {__APP_VERSION__}</p>
+      </footer>
 
       {imported && (
         <Confirm

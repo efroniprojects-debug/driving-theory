@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(process.env.VERSION_NAME ?? 'פיתוח') },
   build: { chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),

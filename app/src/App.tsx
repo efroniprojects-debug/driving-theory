@@ -18,12 +18,14 @@ import { Practice } from './screens/Practice'
 import { PracticeSetup } from './screens/PracticeSetup'
 import { ReadinessScreen } from './screens/Readiness'
 import { ExamResult } from './screens/ExamResult'
+import { Signs } from './screens/Signs'
 import { applyDisplay, defaultDisplay, Settings, type Display } from './screens/Settings'
 
 type Screen =
   | { name: 'home' }
   | { name: 'setup'; filters: Filters }
   | { name: 'learn' }
+  | { name: 'signs' }
   | { name: 'lesson' | 'cards' | 'flashcards'; id: LessonId }
   | { name: 'practice'; round: Question[]; key: number; lesson?: LessonId }
   | { name: 'exam' }
@@ -95,6 +97,7 @@ export function App() {
               if (!exam) updateExam(startExam(pickExam(questions)))
               setScreen({ name: 'exam' })
             }}
+            onSigns={() => setScreen({ name: 'signs' })}
             onSettings={() => setScreen({ name: 'settings' })}
           />
         )
@@ -120,6 +123,8 @@ export function App() {
         )
       case 'learn':
         return <Learn progress={progress} onLesson={openLesson} />
+      case 'signs':
+        return <Signs onBack={home} onLesson={openLesson} />
       case 'lesson':
         return (
           <LessonHub

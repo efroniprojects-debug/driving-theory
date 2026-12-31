@@ -15,11 +15,12 @@ interface Props {
   onQuick: () => void
   onSetup: (f: Partial<Filters>) => void
   onExam: () => void
+  onSigns: () => void
   onSettings: () => void
 }
 
 /** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
-export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onSettings }: Props) {
+export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onSigns, onSettings }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const learned = lessons.filter((l) => progress.lessons[l.id]?.done).length
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
@@ -67,6 +68,13 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
           <span>{mistakes ? `${countQuestions(mistakes)} לחזרה` : 'אין טעויות פתוחות'}</span>
         </button>
       </div>
+      <button className="tile wide lilac" onClick={onSigns}>
+        <span className="badge">
+          <Icon name="search" />
+        </span>
+        <strong>גלריית תמרורים</strong>
+        <span>לחפש תמרור ולראות מה הוא אומר</span>
+      </button>
     </main>
   )
 }
