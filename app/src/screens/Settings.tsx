@@ -31,11 +31,12 @@ interface Props {
   progress: Progress
   onDisplay: (d: Display) => void
   onBack: () => void
+  onTour: () => void
   onImport: (p: Progress) => void
   onReset: () => void
 }
 
-export function Settings({ display, progress, onDisplay, onBack, onImport, onReset }: Props) {
+export function Settings({ display, progress, onDisplay, onBack, onTour, onImport, onReset }: Props) {
   const [asking, setAsking] = useState(false)
   const [note, setNote] = useState('')
   const [imported, setImported] = useState<Progress | null>(null)
@@ -84,10 +85,10 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
       <h2>ההתקדמות שלי</h2>
       <p className="muted">נשמרת במכשיר הזה בלבד. ייצוא שומר עותק לקובץ, וייבוא מחזיר אותו, גם בטלפון אחר.</p>
       <div className="row">
-        <button className="btn" onClick={() => run(async () => setNote(await saveFile(`theory-${stamp}.json`, toJson(progress), 'application/json')), 'הייצוא לא הצליח. נסה שוב.')}>
+        <button className="btn" data-tour="export" onClick={() => run(async () => setNote(await saveFile(`theory-${stamp}.json`, toJson(progress), 'application/json')), 'הייצוא לא הצליח. נסה שוב.')}>
           ייצוא
         </button>
-        <button className="btn" onClick={() => picker.current?.click()}>
+        <button className="btn" data-tour="import" onClick={() => picker.current?.click()}>
           ייבוא
         </button>
       </div>
@@ -120,6 +121,10 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
           הורדת האפליקציה ל-Android
         </a>
       )}
+
+      <button className="btn" onClick={onTour}>
+        סיור קצר באפליקציה
+      </button>
 
       <footer className="about">
         <img className="logo small" src="/logo.webp" alt="" width="720" height="754" />

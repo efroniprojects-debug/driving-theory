@@ -38,7 +38,7 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
             {learned} מתוך {lessons.length} שיעורים מאחוריך
           </p>
         </div>
-        <IconButton icon="sliders" label="הגדרות" onClick={onSettings} />
+        <IconButton icon="sliders" label="הגדרות" tour="settings" onClick={onSettings} />
       </Scene>
 
       <section className={`next ${next ? lessonLook(next.id).tone : 'sea'}`}>
@@ -50,13 +50,13 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
           <h2>{next ? next.title : 'שומרים על הכושר'}</h2>
           {next && <p>{next.cards.length} רעיונות קצרים</p>}
         </div>
-        <button className="btn primary big" onClick={() => (next ? onStart(next.id) : onQuick())}>
+        <button className="btn primary big" data-tour="start" onClick={() => (next ? onStart(next.id) : onQuick())}>
           {next ? (started ? 'ממשיכים' : 'יוצאים לדרך') : '10 שאלות מכל הנושאים'}
           <Icon name="go" />
         </button>
       </section>
 
-      <button className="tile wide sea" onClick={onReview} disabled={!due}>
+      <button className="tile wide sea" data-tour="review" onClick={onReview} disabled={!due}>
         <span className="badge">
           <Icon name={due || !answered ? 'flame' : 'check'} />
         </span>
@@ -65,7 +65,7 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
       </button>
 
       <div className="tiles">
-        <button className="tile sky" onClick={onExam}>
+        <button className="tile sky" data-tour="exam" onClick={onExam}>
           <span className="badge">
             <Icon name="timer" />
           </span>

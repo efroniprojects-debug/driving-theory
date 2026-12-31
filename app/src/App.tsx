@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { TabBar, type Tab } from './components/TabBar'
+import { Tour, TOUR } from './components/Tour'
 import { cases, lessonCases, type Case } from './data/cases'
 import { lessonQuestions, units, type LessonId } from './data/lessons'
 import { getQuestions, questions, type Question } from './data/questions'
@@ -45,12 +46,15 @@ export function App() {
   const [progress, setProgress] = useState<Progress | null>(null)
   const [exam, setExam] = useState<ExamState | null>(null)
   const [welcome, setWelcome] = useState(false)
+  /** השלב בסיור המודרך, או null כשהוא סגור */
+  const [tour, setTour] = useState<number | null>(null)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
 
   useEffect(() => {
     void load<Display>('display').then((d) => d && setDisplay({ ...defaultDisplay, ...d }))
-    void Promise.all([loadSaved(), load<boolean>('welcomed')]).then(([saved, welcomed]) => {
+    void Promise.all([loadSaved(), load<boolean>('welcomed'), load<boolean>('guided')]).then(([saved, welcomed, guided]) => {
       setWelcome(inBrowser() && !welcomed)
+      if (!guided) setTour(0)
       setExam(saved.exam)
       setProgress(saved.progress)
     })
@@ -71,7 +75,7 @@ export function App() {
 
   const home = () => setScreen({ name: 'home' })
   // בזמן תרגול וסימולציה המסכים עצמם מטפלים בחזרה, כדי לשאול לפני יציאה
-  useBack(home, !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards', 'cases'].includes(screen.name))
+  useBack(home, tour === null && !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards', 'cases'].includes(screen.name))
 
   const splash = (
     <div className="splash" aria-hidden>
@@ -91,6 +95,12 @@ export function App() {
         />
       </>
     )
+
+  const tourStep = (at: number) => {
+    setTour(at)
+    const to = TOUR[at].screen
+    if (to !== screen.name) setScreen(to === 'home' ? { name: 'home' } : { name: 'settings' })
+  }
 
   const practice = (round: Question[], from: { lesson?: LessonId; unit?: number } = {}) => round.length && setScreen({ name: 'practice', round, key: Date.now(), ...from })
   const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), { lesson: id })
@@ -246,6 +256,7 @@ export function App() {
               void save('display', d)
             }}
             onBack={home}
+            onTour={() => tourStep(0)}
             onImport={(p) => {
               updateProgress(p)
               updateExam(null)
@@ -265,6 +276,17 @@ export function App() {
       {current()}
       <p className="banner">{BANNER}</p>
       {screen.name in openTab && <TabBar current={screen.name as Tab} onTab={(t) => openTab[t]()} />}
+      {tour !== null && (
+        <Tour
+          at={tour}
+          onStep={tourStep}
+          onDone={() => {
+            void save('guided', true)
+            setTour(null)
+            home()
+          }}
+        />
+      )}
     </>
   )
 }

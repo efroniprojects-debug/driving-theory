@@ -22,8 +22,8 @@ export function Road({ value, max, label }: { value: number; max: number; label:
   )
 }
 
-export const IconButton = ({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) => (
-  <button className="round" onClick={onClick} aria-label={label}>
+export const IconButton = ({ icon, label, tour, onClick }: { icon: IconName; label: string; tour?: string; onClick: () => void }) => (
+  <button className="round" data-tour={tour} onClick={onClick} aria-label={label}>
     <Icon name={icon} />
   </button>
 )

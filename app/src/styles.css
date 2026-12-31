@@ -1316,3 +1316,97 @@ dialog::backdrop {
   width: 100%;
   margin-top: 0.8rem;
 }
+
+/* המכונית חוצה את הכביש שוב ושוב */
+.welcome .driver {
+  animation: cruise 7s linear infinite;
+}
+.welcome .car {
+  animation: bump 0.45s ease-in-out infinite alternate;
+}
+@keyframes cruise {
+  from {
+    inset-inline-start: -100px;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+@keyframes bump {
+  to {
+    transform: translateY(-2px);
+  }
+}
+.welcome .brand,
+.welcome .brand img {
+  width: 4.4rem;
+  height: auto;
+}
+
+/* הסיור המודרך */
+[data-tour] {
+  scroll-margin-top: calc(1rem + var(--top));
+}
+.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+}
+.tour::backdrop {
+  background: none;
+}
+.spot {
+  position: fixed;
+  border: 3px solid #ffd33d;
+  border-radius: 1.4rem;
+  box-shadow: 0 0 0 200vmax #1b2340b8;
+}
+.arrow {
+  position: fixed;
+  width: 24px;
+  height: 40px;
+  fill: none;
+  stroke: #ffd33d;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 0.6s ease-in-out infinite alternate;
+}
+.arrow.down {
+  rotate: 180deg;
+}
+@keyframes nudge {
+  to {
+    transform: translateY(6px);
+  }
+}
+.bubble {
+  position: fixed;
+  inset-inline: 1rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 1.1rem;
+  border-radius: 1.4rem;
+  background: #fff;
+}
+.bubble p {
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.bubble > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.bubble .btn {
+  width: auto;
+}

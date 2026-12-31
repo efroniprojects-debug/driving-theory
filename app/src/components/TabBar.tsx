@@ -12,7 +12,7 @@ const TABS: [Tab, string, IconName][] = [
 export const TabBar = ({ current, onTab }: { current: Tab; onTab: (t: Tab) => void }) => (
   <nav className="tabs" aria-label="ניווט ראשי">
     {TABS.map(([tab, label, icon]) => (
-      <button key={tab} aria-current={tab === current ? 'page' : undefined} onClick={() => onTab(tab)}>
+      <button key={tab} data-tour={tab} aria-current={tab === current ? 'page' : undefined} onClick={() => onTab(tab)}>
         <span className="tab-icon">
           <Icon name={icon} />
         </span>

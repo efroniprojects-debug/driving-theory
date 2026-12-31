@@ -56,8 +56,6 @@ export function Welcome({ onWeb }: { onWeb: () => void }) {
           <Icon name="go" />
         </button>
       </section>
-
-      {on !== 'ios' && <p className="muted">ההתקדמות נשמרת בנפרד באפליקציה ובדפדפן, אז כדאי לבחור באחת ולהישאר בה.</p>}
     </main>
   )
 }
