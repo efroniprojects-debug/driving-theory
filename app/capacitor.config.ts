@@ -6,7 +6,6 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     SystemBars: { insetsHandling: 'css', style: 'LIGHT' },
-    FirebaseAuthentication: { skipNativeAuth: false, providers: ['google.com'] },
   },
 }
 

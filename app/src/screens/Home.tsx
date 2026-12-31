@@ -5,7 +5,6 @@ import { isMistake, readiness, type Progress } from '../lib/progress'
 import type { Filters } from '../lib/select'
 
 interface Props {
-  name: string
   progress: Progress
   examRunning: boolean
   onLesson: (id: LessonId) => void
@@ -17,7 +16,7 @@ interface Props {
   onSettings: () => void
 }
 
-export function Home({ name, progress, examRunning, onLesson, onLearn, onQuick, onSetup, onExam, onReadiness, onSettings }: Props) {
+export function Home({ progress, examRunning, onLesson, onLearn, onQuick, onSetup, onExam, onReadiness, onSettings }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const learned = lessons.filter((l) => progress.lessons[l.id]?.done).length
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
@@ -25,7 +24,7 @@ export function Home({ name, progress, examRunning, onLesson, onLearn, onQuick, 
   return (
     <main>
       <header className="header">
-        <h1>{name ? `היי ${name}` : 'היי'}</h1>
+        <h1>היי</h1>
         <button className="btn small" onClick={onSettings}>
           הגדרות
         </button>

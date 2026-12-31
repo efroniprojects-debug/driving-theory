@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isAllowed } from '../auth/allowlist'
 import lessonIds from '../data/lesson-questions.json'
 import { flashcards, lessonQuestions, lessons } from '../data/lessons'
 import { allQuestions, getQuestion, questions } from '../data/questions'
 import { reasonFor } from '../data/reasons'
 import { gradeExam, startExam } from './exam'
-import { toCsv } from './export'
+import { fromJson, toCsv, toJson } from './export'
 import { emptyProgress, readiness, recordAnswer, topicStats, updateLesson, weakTopics } from './progress'
 import { applyFilters, noFilters, pickExam, pickPractice, pickReplacement } from './select'
 
@@ -48,12 +47,6 @@ describe('lessons', () => {
   it('remembers the lesson step and completion', () => {
     const p = updateLesson(updateLesson(emptyProgress(), 'speed', { step: 3 }), 'speed', { done: true })
     expect(p.lessons.speed).toEqual({ step: 3, done: true })
-  })
-})
-
-describe('allowlist', () => {
-  it('blocks everyone else', async () => {
-    for (const e of ['someone@gmail.com', '', null, undefined]) expect(await isAllowed(e)).toBe(false)
   })
 })
 
@@ -142,4 +135,16 @@ it('exports CSV that survives quotes and Hebrew', () => {
   const csv = toCsv(recordAnswer(emptyProgress(), q.id, true), questions)
   expect(csv.startsWith('\uFEFF')).toBe(true)
   expect(csv).toContain(q.question.replace(/"/g, '""'))
+})
+
+describe('import', () => {
+  it('restores an exported file, also one from before lessons existed', () => {
+    const p = updateLesson(recordAnswer(emptyProgress(), 5, true, 1), 'speed', { done: true })
+    expect(fromJson(toJson(p))).toEqual(p)
+    const { lessons: _, ...old } = p
+    expect(fromJson(JSON.stringify(old))).toEqual({ ...p, lessons: {} })
+  })
+  it('rejects anything else', () => {
+    for (const bad of ['', '[]', '{}', 'null', '{"answers":{"1":{"seen":"x"}}}', '{"answers":{},"exams":[1]}']) expect(() => fromJson(bad), bad).toThrow()
+  })
 })

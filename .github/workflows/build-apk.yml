@@ -42,20 +42,6 @@ jobs:
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "VERSION_NAME=${TAG#v}" >> "$GITHUB_ENV"
 
-      # בלי ה-Secret הבנייה עוברת עם קובץ דמה, והגרסה מסומנת Pre-release כי ההתחברות כבויה בה
-      - name: Google login config
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-            node -e "JSON.parse(require('fs').readFileSync('android/app/google-services.json','utf8'))"
-            echo "LOGIN=on" >> "$GITHUB_ENV"
-          else
-            echo "::warning::The GOOGLE_SERVICES_JSON secret is missing, so Google login is disabled in this build"
-            echo "LOGIN=off" >> "$GITHUB_ENV"
-          fi
-
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -68,13 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          if [ "$LOGIN" = on ]; then
-            FLAGS=(--latest); NOTES="להתקנה: להוריד את app-debug.apk בטלפון ולפתוח אותו."
-          else
-            FLAGS=(--prerelease); NOTES="גרסת בדיקה: ההתחברות עם Google עוד לא הוגדרה, ולכן אי אפשר להיכנס. ראה README."
-          fi
+          NOTES="להתקנה: להוריד את app-debug.apk בטלפון ולפתוח אותו."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" "${FLAGS[@]}"
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" --latest
           fi

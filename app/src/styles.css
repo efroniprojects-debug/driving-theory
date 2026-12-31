@@ -460,9 +460,6 @@ dialog::backdrop {
   width: 8rem;
   margin: var(--gap) auto 0;
 }
-.login .btn {
-  min-width: 16rem;
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
