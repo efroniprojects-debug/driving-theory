@@ -8,6 +8,7 @@ import { gradeExam, startExam, type ExamState } from './lib/exam'
 import { dueForReview, emptyProgress, quizKey, recordAnswer, REVIEW_LIMIT, updateLesson, type ExamRecord, type Progress } from './lib/progress'
 import { noFilters, pickExam, pickPractice, pickQuiz, shuffle, type Filters } from './lib/select'
 import { EXAM, loadSaved, PROGRESS } from './lib/saved'
+import { inBrowser } from './lib/platform'
 import { load, remove, save } from './lib/storage'
 import { Cases } from './screens/Cases'
 import { Exam } from './screens/Exam'
@@ -21,6 +22,7 @@ import { PracticeSetup } from './screens/PracticeSetup'
 import { ReadinessScreen } from './screens/Readiness'
 import { ExamResult } from './screens/ExamResult'
 import { Signs } from './screens/Signs'
+import { Welcome } from './screens/Welcome'
 import { applyDisplay, defaultDisplay, Settings, type Display } from './screens/Settings'
 
 type Screen =
@@ -42,11 +44,13 @@ export function App() {
   const [display, setDisplay] = useState<Display>(defaultDisplay)
   const [progress, setProgress] = useState<Progress | null>(null)
   const [exam, setExam] = useState<ExamState | null>(null)
+  const [welcome, setWelcome] = useState(false)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
 
   useEffect(() => {
     void load<Display>('display').then((d) => d && setDisplay({ ...defaultDisplay, ...d }))
-    void loadSaved().then((saved) => {
+    void Promise.all([loadSaved(), load<boolean>('welcomed')]).then(([saved, welcomed]) => {
+      setWelcome(inBrowser() && !welcomed)
       setExam(saved.exam)
       setProgress(saved.progress)
     })
@@ -75,6 +79,18 @@ export function App() {
     </div>
   )
   if (!progress) return <>{splash}</>
+  if (welcome)
+    return (
+      <>
+        {splash}
+        <Welcome
+          onWeb={() => {
+            void save('welcomed', true)
+            setWelcome(false)
+          }}
+        />
+      </>
+    )
 
   const practice = (round: Question[], from: { lesson?: LessonId; unit?: number } = {}) => round.length && setScreen({ name: 'practice', round, key: Date.now(), ...from })
   const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), { lesson: id })

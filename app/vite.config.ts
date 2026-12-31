@@ -2,8 +2,11 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
+/** באתר אין מספר גרסה, אז מוצג ה-commit שממנו נבנה */
+const site = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(process.env.VERSION_NAME ?? 'פיתוח') },
+  define: { __APP_VERSION__: JSON.stringify(process.env.VERSION_NAME ?? (site ? `אתר ${site}` : 'פיתוח')) },
   build: { chunkSizeWarningLimit: 1500 },
   plugins: [
     react(),

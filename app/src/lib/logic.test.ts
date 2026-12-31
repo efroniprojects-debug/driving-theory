@@ -1,3 +1,4 @@
+import { deviceOf } from './platform'
 import { describe, expect, it } from 'vitest'
 import lessonIds from '../data/lesson-questions.json'
 import { flashcards, lessonQuestions, lessons } from '../data/lessons'
@@ -216,5 +217,14 @@ describe('daily review', () => {
     let p = emptyProgress()
     for (const q of lessonQuestions('junction').slice(0, 3)) p = recordAnswer(p, q.id, false)
     expect(weakLessons(p, lessons, (l) => lessonQuestions(l.id))[0].lesson.id).toBe('junction')
+  })
+})
+
+describe('מסך הכניסה לאתר', () => {
+  it('מזהה אייפון ואייפד, שבהם אי אפשר להתקין APK', () => {
+    expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5)).toBe('ios')
+    expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('ios')
+    expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe('desktop')
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 15; SM-S938B)', 5)).toBe('android')
   })
 })

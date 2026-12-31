@@ -1291,3 +1291,28 @@ dialog::backdrop {
 .unit > .tile {
   margin-block: 0.5rem 1rem;
 }
+
+/* כניסה ראשונה לאתר */
+.welcome .pitch {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.welcome .tile {
+  grid-template-columns: auto 1fr;
+  column-gap: 0.9rem;
+  align-items: center;
+  padding: 1.1rem;
+  border-radius: 1.6rem;
+}
+.welcome .tile .badge {
+  grid-row: span 2;
+  margin: 0;
+}
+.welcome .tile > .btn,
+.welcome .tile > [role='status'] {
+  grid-column: 1 / -1;
+}
+.welcome .btn {
+  width: 100%;
+  margin-top: 0.8rem;
+}

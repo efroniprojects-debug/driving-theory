@@ -3,6 +3,7 @@ import { CONTACT, MAILTO } from '../components/Contact'
 import { Confirm, countQuestions, Header } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { questions } from '../data/questions'
+import { APK_URL, device, inBrowser } from '../lib/platform'
 import { exportFile, fromJson, saveFile, toCsv, toJson } from '../lib/export'
 import type { Progress } from '../lib/progress'
 
@@ -111,6 +112,13 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
         <p className="notice" role="status">
           {note}
         </p>
+      )}
+
+      {inBrowser() && device() !== 'ios' && (
+        <a className="btn" href={APK_URL}>
+          <Icon name="download" />
+          הורדת האפליקציה ל-Android
+        </a>
       )}
 
       <footer className="about">
