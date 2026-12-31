@@ -38,8 +38,12 @@ export const EXAM_QUESTIONS = 30
 export const EXAM_MINUTES = 40
 export const EXAM_PASS = 26
 
+/** הסימולציה בנויה מהמאגר הרשמי בלבד, בלי השאלות שהוספנו. */
+const official = (all: Question[]) => all.filter((q) => q.origin !== 'added')
+
 /** 30 שאלות שמחולקות בין הנושאים לפי חלקם במאגר. */
-export function pickExam(all: Question[], rng: Rng = Math.random, count = EXAM_QUESTIONS): Question[] {
+export function pickExam(bank: Question[], rng: Rng = Math.random, count = EXAM_QUESTIONS): Question[] {
+  const all = official(bank)
   const groups = Object.values(Object.groupBy(all, (q) => q.topic)) as Question[][]
   const shares = groups.map((g) => {
     const exact = (g.length / all.length) * count
@@ -56,6 +60,6 @@ export function pickExam(all: Question[], rng: Rng = Math.random, count = EXAM_Q
 /** שאלה חלופית מאותו נושא, למקרה שהתמונה לא נטענה באמצע סימולציה. */
 export function pickReplacement(all: Question[], current: Question, usedIds: number[], imagesOk: boolean, rng: Rng = Math.random) {
   const used = new Set(usedIds)
-  const free = all.filter((q) => q.topic === current.topic && !used.has(q.id) && (imagesOk || !q.imageUrl))
+  const free = official(all).filter((q) => q.topic === current.topic && !used.has(q.id) && (imagesOk || !q.imageUrl))
   return free.length ? free[Math.floor(rng() * free.length)] : null
 }

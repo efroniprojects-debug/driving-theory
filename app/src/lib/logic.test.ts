@@ -3,15 +3,24 @@ import lessonIds from '../data/lesson-questions.json'
 import { flashcards, lessonQuestions, lessons } from '../data/lessons'
 import { allQuestions, getQuestion, questions } from '../data/questions'
 import { reasonFor } from '../data/reasons'
+import { CORRECTIONS, VERIFIED } from '../data/updates'
 import { gradeExam, startExam } from './exam'
 import { fromJson, toCsv, toJson } from './export'
 import { emptyProgress, readiness, recordAnswer, topicStats, updateLesson, weakTopics } from './progress'
 import { applyFilters, noFilters, pickExam, pickPractice, pickReplacement } from './select'
 
 describe('data', () => {
+  it('applies updates above the original bank, and only to questions that exist', () => {
+    const ids = new Set(allQuestions.map((q) => q.id))
+    expect([...VERIFIED, ...Object.keys(CORRECTIONS).map(Number)].filter((id) => !ids.has(id))).toEqual([])
+    expect(getQuestion(1272)).toMatchObject({ origin: 'corrected', correctIndex: 3 })
+    expect(getQuestion(1272)!.options[3]).toContain('סרק')
+  })
   it('keeps every question except those with a missing image or an outdated answer', () => {
     expect(allQuestions).toHaveLength(1273)
-    expect(questions).toHaveLength(1268)
+    expect(questions.filter((q) => q.origin !== 'added')).toHaveLength(1267)
+    expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length)
+    for (const q of questions) expect(new Set(q.options).size > 1 && q.options[q.correctIndex] && q.rationale, String(q.id)).toBeTruthy()
     expect(questions.every((q) => q.imageUrl === null || q.imageUrl.startsWith('https://'))).toBe(true)
   })
 })
@@ -51,6 +60,14 @@ describe('lessons', () => {
 })
 
 describe('exam', () => {
+  it('never includes the questions we wrote', () => {
+    const added = questions.filter((q) => q.origin === 'added')
+    expect(added.length).toBeGreaterThan(10)
+    const many = pickExam(questions, Math.random, 1267)
+    expect(many).toHaveLength(1267)
+    expect(many.some((q) => q.origin === 'added')).toBe(false)
+    expect(pickReplacement(added, added[0], [], true)).toBeNull()
+  })
   it('picks 30 unique questions covering all topics', () => {
     for (let i = 0; i < 20; i++) {
       const exam = pickExam(questions)
