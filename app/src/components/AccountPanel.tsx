@@ -56,7 +56,7 @@ export function AccountPanel({ account, onContinue }: { account: AccountControls
     <section className="account" data-tour="account">
       {email === null ? (
         <>
-          <p>נכנסים עם Google, וממשיכים מאותה נקודה בכל מקום: באתר, באפליקציה ובטלפון אחר.</p>
+          <p>מתחברים, וההתקדמות נשמרת בכל מכשיר: באתר, באפליקציה ובטלפון אחר.</p>
           {enter}
           <p className="muted">לא חובה. אם נכנסים, נשמרים בענן ההתקדמות ופרטי הכניסה מ-Google: שם, מייל ותמונה. אפשר למחוק הכול בכל רגע.</p>
         </>
@@ -140,7 +140,7 @@ export function SignInTile({ account, onDone }: { account: AccountControls; onDo
             <GoogleLogo />
           </span>
           <strong>{account.email === null ? 'כניסה עם Google' : 'להיכנס שוב עם Google'}</strong>
-          <span>וממשיכים מאותה נקודה בכל מכשיר. לא חובה.</span>
+          <span>מתחברים, וההתקדמות נשמרת בכל מכשיר. לא חובה.</span>
         </button>
       )}
       {open && (

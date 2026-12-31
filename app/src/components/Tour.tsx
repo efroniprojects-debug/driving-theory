@@ -16,14 +16,11 @@ export const TOUR: Step[] = [
   { screen: 'home', at: 'learn', text: 'במסלול נמצאים כל השיעורים, לפי נושא.' },
   { screen: 'home', at: 'settings', text: 'כאן ההגדרות: גודל הטקסט, ושמירה של ההתקדמות.' },
   ...(accountsOn
-    ? [{ screen: 'settings' as const, at: 'account', text: 'רוצים להמשיך מכל מקום? נכנסים עם Google, וההתקדמות עוברת לבד בין האתר, האפליקציה וטלפון אחר. לא חובה.' }]
-    : []),
-  {
-    screen: 'settings',
-    at: 'export',
-    text: accountsOn ? 'בלי חשבון, ההתקדמות נשמרת רק במכשיר הזה. "ייצוא" שומר אותה לקובץ.' : 'ההתקדמות נשמרת רק כאן. לפני מחיקה, או מעבר בין האפליקציה לדפדפן, לוחצים "ייצוא" ושומרים קובץ.',
-  },
-  { screen: 'settings', at: 'import', text: 'ובמקום החדש לוחצים "ייבוא", בוחרים את הקובץ, וממשיכים מאותה נקודה.' },
+    ? [{ screen: 'settings' as const, at: 'account', text: 'מתחברים עם Google, וההתקדמות נשמרת בכל מכשיר. לא חובה.' }]
+    : [
+        { screen: 'settings' as const, at: 'export', text: '"ייצוא" שומר את ההתקדמות לקובץ.' },
+        { screen: 'settings' as const, at: 'import', text: '"ייבוא" מחזיר אותה מהקובץ, וממשיכים מאותה נקודה.' },
+      ]),
 ]
 
 const PAD = 6

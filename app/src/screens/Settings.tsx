@@ -109,7 +109,7 @@ export function Settings({ display, progress, account, onDisplay, onBack, onTour
       <h2>ההתקדמות שלי</h2>
       {accountsOn && <AccountPanel account={account} />}
       <p className="muted">
-        {account.email === null && 'בלי חשבון, ההתקדמות נשמרת במכשיר הזה בלבד. '}ייצוא שומר עותק לקובץ, וייבוא מחזיר אותו, גם בטלפון אחר.
+        ייצוא שומר עותק של ההתקדמות לקובץ, וייבוא מחזיר אותו.
       </p>
       <div className="row">
         <button className="btn" data-tour="export" onClick={() => run(async () => setNote(await saveFile(`theory-${stamp}.json`, toJson(progress), 'application/json')), 'הייצוא לא הצליח. נסה שוב.')}>
