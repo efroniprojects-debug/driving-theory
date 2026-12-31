@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest'
+import { isAllowed } from '../auth/allowlist'
+import { allQuestions, questions } from '../data/questions'
+import { gradeExam, startExam } from './exam'
+import { toCsv } from './export'
+import { emptyProgress, readiness, recordAnswer, topicStats, weakTopics } from './progress'
+import { applyFilters, noFilters, pickExam, pickPractice, pickReplacement } from './select'
+
+describe('data', () => {
+  it('keeps every question except those that need a missing image', () => {
+    expect(allQuestions).toHaveLength(1273)
+    expect(questions).toHaveLength(1270)
+    expect(questions.every((q) => q.imageUrl === null || q.imageUrl.startsWith('https://'))).toBe(true)
+  })
+})
+
+describe('allowlist', () => {
+  it('blocks everyone else', async () => {
+    for (const e of ['someone@gmail.com', '', null, undefined]) expect(await isAllowed(e)).toBe(false)
+  })
+})
+
+describe('exam', () => {
+  it('picks 30 unique questions covering all topics', () => {
+    for (let i = 0; i < 20; i++) {
+      const exam = pickExam(questions)
+      expect(new Set(exam.map((q) => q.id)).size).toBe(30)
+      expect(new Set(exam.map((q) => q.topic)).size).toBe(4)
+    }
+  })
+
+  const run = (wrong: number, blank = 0) => {
+    const qs = pickExam(questions)
+    const s = startExam(qs, 0)
+    s.answers = qs.map((q, i) => (i < wrong ? (q.correctIndex + 1) % 4 : i < wrong + blank ? null : q.correctIndex))
+    return gradeExam(s, emptyProgress(), 60_000)
+  }
+
+  it('passes with 26 and fails with 25', () => {
+    expect(run(4).record).toMatchObject({ score: 26, passed: true, durationSec: 60 })
+    expect(run(5).record).toMatchObject({ score: 25, passed: false })
+  })
+
+  it('counts blanks against the score but not as answered', () => {
+    const { record, progress } = run(1, 2)
+    expect(record.score).toBe(27)
+    expect(record.wrongIds).toHaveLength(3)
+    expect(Object.keys(progress.answers)).toHaveLength(28)
+  })
+
+  it('caps the time at the deadline', () => {
+    const s = startExam(pickExam(questions), 0)
+    expect(gradeExam(s, emptyProgress(), 1e9).record.durationSec).toBe(2400)
+  })
+
+  it('replaces with an unused question of the same topic', () => {
+    const exam = pickExam(questions)
+    const r = pickReplacement(questions, exam[0], exam.map((q) => q.id), false)!
+    expect(r.topic).toBe(exam[0].topic)
+    expect(r.imageUrl).toBeNull()
+    expect(exam.map((q) => q.id)).not.toContain(r.id)
+  })
+})
+
+describe('practice', () => {
+  it('filters and mixes mistakes with new questions', () => {
+    let p = emptyProgress()
+    for (const q of questions.slice(0, 20)) p = recordAnswer(p, q.id, false)
+    expect(applyFilters(questions, { ...noFilters, mistakesOnly: true }, p)).toHaveLength(20)
+    expect(applyFilters(questions, { ...noFilters, withImage: true }, p)).toHaveLength(553)
+    const round = pickPractice(questions, p, 10)
+    expect(round).toHaveLength(10)
+    expect(round.filter((q) => p.answers[q.id])).toHaveLength(3)
+  })
+  it('a correct answer removes the question from the mistakes', () => {
+    const p = recordAnswer(recordAnswer(emptyProgress(), 1, false), 1, true)
+    expect(applyFilters(questions, { ...noFilters, mistakesOnly: true }, p)).toHaveLength(0)
+    expect(p).toMatchObject({ streak: 1, answers: { 1: { seen: 2, correct: 1 } } })
+  })
+})
+
+describe('readiness', () => {
+  it('needs answers, accuracy and two passed exams', () => {
+    let p = emptyProgress()
+    expect(readiness(p)).toEqual({ percent: null, level: 'start' })
+    for (let i = 0; i < 100; i++) p = recordAnswer(p, questions[i].id, i >= 5)
+    expect(readiness(p)).toEqual({ percent: 95, level: 'close' })
+    const exam = { at: 0, score: 28, total: 30, passed: true, durationSec: 1, wrongIds: [] }
+    expect(readiness({ ...p, exams: [exam, exam] }).level).toBe('ready')
+    expect(readiness({ ...p, exams: [exam, exam, { ...exam, passed: false }] }).level).toBe('close')
+    expect(p.bestStreak).toBe(95)
+  })
+  it('orders weak topics from the weakest', () => {
+    let p = emptyProgress()
+    const of = (t: string) => questions.filter((q) => q.topic === t).slice(0, 10)
+    of('תמרורים').forEach((q, i) => (p = recordAnswer(p, q.id, i < 3)))
+    of('בטיחות').forEach((q, i) => (p = recordAnswer(p, q.id, i < 7)))
+    of('הכרת הרכב').slice(0, 2).forEach((q) => (p = recordAnswer(p, q.id, false)))
+    expect(weakTopics(topicStats(p, questions)).map((t) => t.topic)).toEqual(['תמרורים', 'בטיחות'])
+  })
+})
+
+it('exports CSV that survives quotes and Hebrew', () => {
+  const q = questions.find((x) => x.question.includes('"'))!
+  const csv = toCsv(recordAnswer(emptyProgress(), q.id, true), questions)
+  expect(csv.startsWith('\uFEFF')).toBe(true)
+  expect(csv).toContain(q.question.replace(/"/g, '""'))
+})

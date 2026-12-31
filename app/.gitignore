@@ -1,0 +1,5 @@
+node_modules
+dist
+dev-dist
+# מפתחות Firebase: לא במאגר ציבורי. ב-GitHub הם מגיעים מה-Secret בשם GOOGLE_SERVICES_JSON
+android/app/google-services.json

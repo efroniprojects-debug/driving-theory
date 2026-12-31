@@ -1,0 +1,31 @@
+import raw from './questions_enriched.json'
+
+export interface Question {
+  id: number
+  sourceId: string
+  topic: string
+  question: string
+  options: string[]
+  correctIndex: number
+  /** null כשאין תמונה, או כשהכתובת במאגר אינה כתובת אמיתית */
+  imageUrl: string | null
+  rationale: string
+  ruleOrSignRef: string
+}
+
+/** שאלות שאי אפשר לענות עליהן בלי תמונה, והתמונה שלהן חסרה במאגר המקורי. לא נכנסות לתרגול ולסימולציה. */
+const UNANSWERABLE = new Set([516, 550, 1210])
+
+const isUrl = (u: unknown): u is string => typeof u === 'string' && /^https:\/\/\S+$/.test(u)
+
+export const allQuestions: Question[] = (raw as Question[]).map((q) => ({
+  ...q,
+  imageUrl: isUrl(q.imageUrl) ? q.imageUrl : null,
+}))
+
+export const questions = allQuestions.filter((q) => !UNANSWERABLE.has(q.id))
+export const topics = [...new Set(questions.map((q) => q.topic))]
+
+const byId = new Map(questions.map((q) => [q.id, q]))
+export const getQuestion = (id: number) => byId.get(id)
+export const getQuestions = (ids: number[]) => ids.flatMap((id) => byId.get(id) ?? [])
