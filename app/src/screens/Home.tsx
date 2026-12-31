@@ -1,3 +1,5 @@
+import type { AccountControls } from '../account/useAccount'
+import { SignInTile } from '../components/AccountPanel'
 import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
 import { Scene } from '../components/Scene'
@@ -10,6 +12,7 @@ import type { Filters } from '../lib/select'
 
 interface Props {
   progress: Progress
+  account: AccountControls
   examRunning: boolean
   /** ישר לתוך השיעור, בלי מסך ביניים */
   onStart: (id: LessonId) => void
@@ -25,7 +28,7 @@ interface Props {
 }
 
 /** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
-export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onReview, onSigns, onCases, onSettings, dark, onDark }: Props) {
+export function Home({ progress, account, examRunning, onStart, onQuick, onSetup, onExam, onReview, onSigns, onCases, onSettings, dark, onDark }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const due = dueForReview(progress, questions).length
   const answered = Object.keys(progress.answers).length > 0
@@ -59,6 +62,8 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
           <Icon name="go" />
         </button>
       </section>
+
+      <SignInTile account={account} />
 
       <button className="tile wide sea" data-tour="review" onClick={onReview} disabled={!due}>
         <span className="badge">

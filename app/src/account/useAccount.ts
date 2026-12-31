@@ -42,6 +42,7 @@ function explain(e: unknown): string {
 export function useAccount(progress: Progress | null, resting: boolean, onProgress: (p: Progress) => void) {
   const [link, showLink] = useState<Link | null>(null)
   const [state, setState] = useState<SyncState>('ok')
+  const [ready, setReady] = useState(false)
   const linked = useRef<Link | null>(null)
   const latest = useRef(progress)
   latest.current = progress
@@ -108,6 +109,7 @@ export function useAccount(progress: Progress | null, resting: boolean, onProgre
   useEffect(() => {
     if (!accountsOn || !loaded) return
     void load<Link>(LINK).then((saved) => {
+      setReady(true)
       if (!saved) return
       linked.current = saved
       showLink(saved)
@@ -149,6 +151,8 @@ export function useAccount(progress: Progress | null, resting: boolean, onProgre
 
   return {
     email: link?.email ?? null,
+    /** להציע כניסה במסכים הראשונים. רק אחרי שידוע שאין חשבון, כדי שההצעה לא תהבהב אצל מי שכבר נכנס */
+    offer: ready && (!link || state === 'expired'),
     syncedAt: link?.syncedAt ?? 0,
     state,
     sync,

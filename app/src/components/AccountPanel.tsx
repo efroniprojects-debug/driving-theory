@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AccountControls } from '../account/useAccount'
+import { useBack } from '../lib/back'
 import { Icon } from './Icon'
 import { Confirm } from './ui'
 
@@ -19,8 +20,8 @@ const time = (at: number) => {
   return d.toLocaleString('he-IL', { ...(!today && { day: 'numeric', month: 'numeric' }), hour: '2-digit', minute: '2-digit' })
 }
 
-/** כניסה עם Google. לא חובה, והאפליקציה עובדת במלואה גם בלעדיה. */
-export function AccountPanel({ account }: { account: AccountControls }) {
+/** כניסה עם Google. לא חובה, והאפליקציה עובדת במלואה גם בלעדיה. onContinue: בחלון הכניסה, כפתור המשך במקום ניהול החשבון. */
+export function AccountPanel({ account, onContinue }: { account: AccountControls; onContinue?: () => void }) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [asking, setAsking] = useState<'out' | 'delete' | null>(null)
@@ -72,6 +73,11 @@ export function AccountPanel({ account }: { account: AccountControls }) {
           </div>
           {state === 'expired' ? (
             enter
+          ) : onContinue ? (
+            <button className="btn primary" disabled={busy} onClick={onContinue}>
+              ממשיכים
+              <Icon name="go" />
+            </button>
           ) : (
             <div className="row">
               <button className="btn" disabled={busy} onClick={() => setAsking('out')}>
@@ -111,5 +117,43 @@ export function AccountPanel({ account }: { account: AccountControls }) {
         />
       )}
     </section>
+  )
+}
+
+/**
+ * הצעת כניסה במסך הפתיחה ובמסך הבית, ונעלמת אחרי שנכנסים.
+ * הלחיצה פותחת חלון עם ההסבר, ורק הוא טוען את Firebase: מי שלא נכנס לא פונה ל-Google.
+ */
+export function SignInTile({ account, onDone }: { account: AccountControls; onDone?: () => void }) {
+  const [open, setOpen] = useState(false)
+  const close = () => {
+    setOpen(false)
+    if (account.email !== null && !account.offer) onDone?.()
+  }
+  useBack(close, open)
+
+  return (
+    <>
+      {account.offer && (
+        <button className="tile wide sign-in" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <span className="badge">
+            <GoogleLogo />
+          </span>
+          <strong>{account.email === null ? 'כניסה עם Google' : 'להיכנס שוב עם Google'}</strong>
+          <span>וממשיכים מאותה נקודה בכל מכשיר. לא חובה.</span>
+        </button>
+      )}
+      {open && (
+        <dialog className="confirm" ref={(el) => void (el && !el.open && el.showModal())} onClose={close} aria-label="כניסה עם Google">
+          <h2>ממשיכים מכל מקום</h2>
+          <AccountPanel account={account} onContinue={close} />
+          {account.offer && (
+            <button className="btn" onClick={close}>
+              לא עכשיו
+            </button>
+          )}
+        </dialog>
+      )}
+    </>
   )
 }
