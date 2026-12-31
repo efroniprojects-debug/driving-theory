@@ -53,8 +53,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          NOTES="להתקנה: להוריד את app-debug.apk בטלפון ולפתוח אותו."
+          APK=Driving-Theory.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          NOTES="להתקנה: להוריד את Driving-Theory.apk בטלפון ולפתוח אותו."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else

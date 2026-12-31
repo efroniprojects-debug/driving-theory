@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">תיאוריה בדרך</string>
-    <string name="title_activity_main">תיאוריה בדרך</string>
+    <string name="app_name">Driving Theory</string>
+    <string name="title_activity_main">Driving Theory</string>
     <string name="package_name">com.drivingquestions.theory</string>
     <string name="custom_url_scheme">com.drivingquestions.theory</string>
 </resources>

@@ -11,6 +11,17 @@ if (Capacitor.isNativePlatform()) {
     if (top) top.current()
     else void App.minimizeApp()
   })
+} else {
+  addEventListener('popstate', () => {
+    handlers.at(-1)?.current()
+    // המסך יכול להישאר פתוח (למשל כששואלים לפני יציאה), ואז צריך לתפוס גם את הלחיצה הבאה
+    setTimeout(arm, 0)
+  })
+}
+
+/** בדפדפן אין אירוע "חזרה". רשומה אחת בהיסטוריה תופסת את הלחיצה במקום לסגור את האפליקציה. */
+function arm() {
+  if (!Capacitor.isNativePlatform() && handlers.length && history.state !== 'in') history.pushState('in', '')
 }
 
 export function useBack(handler: () => void, active = true) {
@@ -19,6 +30,7 @@ export function useBack(handler: () => void, active = true) {
   useEffect(() => {
     if (!active) return
     handlers.push(ref)
+    arm()
     return () => {
       handlers.splice(handlers.indexOf(ref), 1)
     }

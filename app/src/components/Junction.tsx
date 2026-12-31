@@ -49,10 +49,10 @@ function Shape({ m }: { m: Mover }) {
 }
 
 /** מקום התמרור: בצד ימין של הנהג שאליו הוא פונה */
-const POST: Record<Side, [number, number]> = { S: [204, 224], N: [96, 76], E: [224, 96], W: [76, 204] }
+const POST: Record<Side, [number, number]> = { S: [206, 246], N: [94, 54], E: [246, 94], W: [54, 206] }
 
 const STOP = { S: 'M151 224H185', N: 'M115 76H149', E: 'M224 115V149', W: 'M76 151V185' }
-const ZEBRA = { S: 'M212 212H114', N: 'M114 88H186', E: 'M212 114V186', W: 'M88 114V186' }
+const ZEBRA = { S: 'M186 212H114', N: 'M114 88H186', E: 'M212 114V186', W: 'M88 114V186' }
 const LINE = { S: 'M150 186V300', N: 'M150 114V0', E: 'M186 150H300', W: 'M114 150H0' }
 const ARM = { S: 'M114 150H186V300H114Z', N: 'M114 0H186V150H114Z', E: 'M150 114H300V186H150Z', W: 'M0 114H150V186H0Z' }
 
@@ -106,7 +106,7 @@ export function Junction({ c, solved = false, play = 0 }: { c: Case; solved?: bo
       </g>
       {ring && <circle cx="150" cy="150" r="26" fill="#8fd6a3" stroke="#fff" strokeWidth="4" />}
       <g fill="none" stroke="#fff">
-        {arms.map((a) => (a === 'S' && layout === 'yard' ? null : <path key={a} d={layout === 'street' ? 'M150 0V300' : LINE[a]} strokeWidth="2.5" strokeDasharray="12 10" clipPath={ring ? 'url(#outside)' : undefined} />))}
+        {arms.map((a) => (layout === 'yard' ? null : <path key={a} d={layout === 'street' ? 'M150 0V300' : LINE[a]} strokeWidth="2.5" strokeDasharray="12 10" clipPath={ring ? 'url(#outside)' : undefined} />))}
         {layout === 'yard' && <path d="M0 150H300" strokeWidth="2.5" strokeDasharray="12 10" />}
         {arms.map((a) => (signs[a] === 'stop' || lights[a]) && a !== crossing && <path key={a} d={STOP[a]} strokeWidth="5" />)}
         {crossing && <path d={ZEBRA[crossing]} strokeWidth="18" strokeDasharray="6 6" />}
@@ -121,7 +121,7 @@ export function Junction({ c, solved = false, play = 0 }: { c: Case; solved?: bo
       ))}
       {officer && (
         <g transform="translate(150 150)">
-          <path d="M-20 0H20" stroke="#1556a8" strokeWidth="6" strokeLinecap="round" />
+          <path d="M0-20V20" stroke="#1556a8" strokeWidth="6" strokeLinecap="round" />
           <circle r="9" fill="#1556a8" stroke="#fff" strokeWidth="2" />
           <circle r="4.5" fill="#fff" />
         </g>

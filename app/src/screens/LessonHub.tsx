@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../components/Icon'
+import { Brand } from '../components/Contact'
 import { IconButton, Road } from '../components/ui'
 import { lessonCases } from '../data/cases'
 import { flashcards, getLesson, lessonQuestions, lessons, type LessonId } from '../data/lessons'
@@ -40,7 +41,10 @@ export function LessonHub({ id, progress, onBack, onCards, onFlashcards, onCases
   return (
     <main>
       <section className={`cover ${lessonLook(id).tone}`}>
-        <IconButton icon="back" label="חזרה" onClick={onBack} />
+        <div className="topline">
+          <IconButton icon="back" label="חזרה" onClick={onBack} />
+          <Brand />
+        </div>
         <span className="badge">
           <Icon name={lessonLook(id).icon} />
         </span>

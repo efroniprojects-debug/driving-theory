@@ -209,7 +209,7 @@ export const cases: Case[] = [
     lesson: 'turning',
     title: 'פונים ימינה, ולידך אופניים',
     see: 'אתה פונה ימינה. רוכב אופניים נוסע ישר, בינך לבין שפת הכביש.',
-    scene: { movers: [me('E', 'M160 248V190Q160 168 185 168H330'), { id: 'bike', kind: 'bike', color: BLUE, from: 'S', to: 'N', path: 'M180 246V-40' }] },
+    scene: { movers: [me('E', 'M156 248V190Q156 168 185 168H330'), { id: 'bike', kind: 'bike', color: BLUE, from: 'S', to: 'N', path: 'M181 246V-40' }] },
     steps: [
       { ask: 'איפה רואים אותו?', options: ['במראה הפנימית', 'במראה הימנית ובמבט לצד', 'אי אפשר לראות אותו'], correct: 1, because: 'הוא בשטח המת. מראה אחת לא מספיקה, ולכן מסובבים גם את הראש.' },
       { ask: 'מי קודם?', options: ['אתה, אתה לפניו', 'הרוכב'], correct: 1, because: 'הוא ממשיך ישר, ואתה חותך את הדרך שלו. פונים אחריו.' },

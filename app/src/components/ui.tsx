@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ORIGIN_NOTES, type Question } from '../data/questions'
 import { cardFor, reasonFor } from '../data/reasons'
+import { useBack } from '../lib/back'
+import { Brand, MAILTO } from './Contact'
 import { Icon, type IconName } from './Icon'
 import { QuestionImage } from './QuestionImage'
 import { Car } from './Scene'
@@ -32,6 +34,7 @@ export function Header({ title, onBack }: { title: string; onBack?: () => void }
     <header className="header">
       {onBack && <IconButton icon="back" label="חזרה" onClick={onBack} />}
       <h1>{title}</h1>
+      <Brand />
     </header>
   )
 }
@@ -43,7 +46,32 @@ export function RunBar({ value, max, label, count, onExit }: { value: number; ma
       <IconButton icon="close" label="יציאה" onClick={onExit} />
       <Road value={value} max={max} label={label} />
       <span className="count">{count}</span>
+      <RunBrand />
     </div>
+  )
+}
+
+/** באמצע שאלה או סימולציה שואלים לפני שיוצאים למייל, כדי שלחיצה בטעות לא תקטע. */
+export function RunBrand({ note = 'נפתח מייל, ואפשר לחזור לכאן ולהמשיך מאותו מקום.' }: { note?: string }) {
+  const [asking, setAsking] = useState(false)
+  const close = () => setAsking(false)
+  useBack(close, asking)
+  return (
+    <>
+      <Brand onAsk={() => setAsking(true)} />
+      {asking && (
+        <dialog className="confirm" ref={(el) => void (el && !el.open && el.showModal())} onClose={close} aria-label="כתיבה ל-Efroni Projects">
+          <h2>לכתוב ל-Efroni Projects?</h2>
+          <p>{note}</p>
+          <button className="btn primary" autoFocus onClick={close}>
+            להמשיך כאן
+          </button>
+          <a className="btn" href={MAILTO} onClick={close}>
+            לפתוח מייל
+          </a>
+        </dialog>
+      )}
+    </>
   )
 }
 

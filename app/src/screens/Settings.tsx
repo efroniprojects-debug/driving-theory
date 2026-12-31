@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { CONTACT, MAILTO } from '../components/Contact'
 import { Confirm, countQuestions, Header } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { questions } from '../data/questions'
@@ -16,8 +17,6 @@ export function applyDisplay(d: Display) {
   root.style.fontSize = `${d.scale * 100}%`
   root.classList.toggle('spacious', d.spacious)
 }
-
-const CONTACT = 'efroniprojects@gmail.com'
 
 const SCALES: [number, string][] = [
   [1, 'רגיל'],
@@ -119,7 +118,7 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
         <strong>
           <bdi>Efroni Projects 2025</bdi>
         </strong>
-        <a className="btn" href={`mailto:${CONTACT}?subject=${encodeURIComponent(`תיאוריה בדרך, גרסה ${__APP_VERSION__}`)}`}>
+        <a className="btn" href={MAILTO}>
           <Icon name="mail" />
           יצירת קשר
         </a>

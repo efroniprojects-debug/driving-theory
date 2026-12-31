@@ -15,8 +15,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
       manifest: {
-        name: 'תיאוריה בדרך',
-        short_name: 'תיאוריה',
+        name: 'Driving Theory',
+        short_name: 'Driving Theory',
         description: 'לימוד תיאוריה לנהיגה, שאלה אחת בכל פעם',
         lang: 'he',
         dir: 'rtl',
