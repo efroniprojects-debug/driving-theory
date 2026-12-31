@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka/wght.css'
 import '@fontsource-variable/rubik/wght.css'
 import { Capacitor } from '@capacitor/core'
 import { StrictMode } from 'react'

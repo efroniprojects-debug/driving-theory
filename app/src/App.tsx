@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { TabBar, type Tab } from './components/TabBar'
 import { lessonQuestions, type LessonId } from './data/lessons'
 import { getQuestions, questions, type Question } from './data/questions'
 import { useBack } from './lib/back'
@@ -63,8 +64,12 @@ export function App() {
   // בזמן תרגול וסימולציה המסכים עצמם מטפלים בחזרה, כדי לשאול לפני יציאה
   useBack(home, !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards'].includes(screen.name))
 
-  const banner = <p className="banner">{BANNER}</p>
-  if (!progress) return banner
+  const splash = (
+    <div className="splash" aria-hidden>
+      <img src="/logo.webp" alt="" width="720" height="754" />
+    </div>
+  )
+  if (!progress) return <>{splash}</>
 
   const practice = (round: Question[], lesson?: LessonId) => round.length && setScreen({ name: 'practice', round, key: Date.now(), lesson })
   const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), id)
@@ -73,31 +78,32 @@ export function App() {
   const answer = (q: Question, correct: boolean) => updateProgress(recordAnswer(progress, q.id, correct))
   const quick = () => practice(pickPractice(questions, progress, 10))
 
-  const current = () => {
+  const setup = (f: Partial<Filters>) => setScreen({ name: 'setup', filters: { ...noFilters, ...f } })
+  const openTab: Record<Tab, () => void> = { home, learn, setup: () => setup({}), readiness: () => setScreen({ name: 'readiness' }) }
+
+  const current = (): ReactNode => {
     switch (screen.name) {
       case 'home':
         return (
           <Home
             progress={progress}
             examRunning={exam !== null}
-            onLesson={openLesson}
-            onLearn={learn}
+            onStart={(id) => setScreen({ name: 'cards', id })}
             onQuick={quick}
-            onSetup={(f) => setScreen({ name: 'setup', filters: { ...noFilters, ...f } })}
+            onSetup={setup}
             onExam={() => {
               if (!exam) updateExam(startExam(pickExam(questions)))
               setScreen({ name: 'exam' })
             }}
-            onReadiness={() => setScreen({ name: 'readiness' })}
             onSettings={() => setScreen({ name: 'settings' })}
           />
         )
       case 'setup':
         return (
           <PracticeSetup
+            key={JSON.stringify(screen.filters)}
             initial={screen.filters}
             progress={progress}
-            onBack={home}
             onStart={(pool, count) => practice(pickPractice(pool, progress, count))}
           />
         )
@@ -113,7 +119,7 @@ export function App() {
           />
         )
       case 'learn':
-        return <Learn progress={progress} onBack={home} onLesson={openLesson} />
+        return <Learn progress={progress} onLesson={openLesson} />
       case 'lesson':
         return (
           <LessonHub
@@ -175,13 +181,7 @@ export function App() {
           />
         )
       case 'readiness':
-        return (
-          <ReadinessScreen
-            progress={progress}
-            onBack={home}
-            onTopic={(topic) => setScreen({ name: 'setup', filters: { ...noFilters, topic } })}
-          />
-        )
+        return <ReadinessScreen progress={progress} onTopic={(topic) => setup({ topic })} />
       case 'settings':
         return (
           <Settings
@@ -207,8 +207,10 @@ export function App() {
 
   return (
     <>
-      {banner}
+      {splash}
       {current()}
+      <p className="banner">{BANNER}</p>
+      {screen.name in openTab && <TabBar current={screen.name as Tab} onTab={(t) => openTab[t]()} />}
     </>
   )
 }

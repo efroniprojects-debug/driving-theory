@@ -1,6 +1,8 @@
-import { Header, Road } from '../components/ui'
+import { Icon, type IconName } from '../components/Icon'
+import { IconButton, Road } from '../components/ui'
 import { flashcards, getLesson, lessonQuestions, lessons, type LessonId } from '../data/lessons'
 import { useBack } from '../lib/back'
+import { lessonLook } from '../lib/look'
 import { correctCount, type Progress } from '../lib/progress'
 
 interface Props {
@@ -23,28 +25,33 @@ export function LessonHub({ id, progress, onBack, onCards, onFlashcards, onPract
   const following = lessons[lessons.indexOf(lesson) + 1]
 
   const steps = [
-    { title: 'להבין', text: `${lesson.cards.length} רעיונות קצרים`, done: !!state?.done, go: onCards },
-    ...(signs >= 3 ? [{ title: 'להכיר תמונות', text: `${signs} כרטיסיות`, done: !!state?.signsDone, go: onFlashcards }] : []),
-    { title: 'לתרגל', text: '8 שאלות מהמאגר', done: right >= 8, go: onPractice },
+    { icon: 'bulb' as IconName, title: 'להבין', text: `${lesson.cards.length} רעיונות קצרים`, done: !!state?.done, go: onCards },
+    ...(signs >= 3 ? [{ icon: 'image' as IconName, title: 'להכיר תמונות', text: `${signs} כרטיסיות`, done: !!state?.signsDone, go: onFlashcards }] : []),
+    { icon: 'cards' as IconName, title: 'לתרגל', text: '8 שאלות מהמאגר', done: right >= 8, go: onPractice },
   ]
   const current = steps.find((s) => !s.done)
 
   return (
     <main>
-      <Header title={lesson.title} onBack={onBack} />
-      <p>{lesson.goal}</p>
+      <section className={`cover ${lessonLook(id).tone}`}>
+        <IconButton icon="back" label="חזרה" onClick={onBack} />
+        <span className="badge">
+          <Icon name={lessonLook(id).icon} />
+        </span>
+        <h1>{lesson.title}</h1>
+        <p>{lesson.goal}</p>
+      </section>
       <ol className="steps">
-        {steps.map((s, i) => (
+        {steps.map((s) => (
           <li key={s.title}>
-            <button className={`btn item lesson ${s === current ? 'primary' : ''}`} onClick={s.go}>
-              <span className={`mark ${s.done ? 'done' : ''}`} aria-hidden>
-                {s.done ? '✓' : i + 1}
+            <button className={`step ${s.done ? 'done' : s === current ? 'now' : ''}`} onClick={s.go}>
+              <span className="badge">
+                <Icon name={s.done ? 'check' : s.icon} />
               </span>
-              <span>
-                <strong>{s.title}</strong>
-                <span>{s.text}</span>
-                {s.done && <span className="sr">(הסתיים)</span>}
-              </span>
+              <strong>{s.title}</strong>
+              <span>{s.text}</span>
+              {s.done && <span className="sr">(הסתיים)</span>}
+              <Icon name="go" />
             </button>
           </li>
         ))}
@@ -54,7 +61,9 @@ export function LessonHub({ id, progress, onBack, onCards, onFlashcards, onPract
           לשיעור הבא: {following.title}
         </button>
       )}
-      <Road value={right} max={qs.length} label="שאלות נכונות בנושא" />
+      <div className="end">
+        <Road value={right} max={qs.length} label="שאלות נכונות בנושא" />
+      </div>
       <p className="muted">
         {right} מתוך {qs.length} שאלות בנושא נכונות
       </p>

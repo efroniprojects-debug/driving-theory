@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { QuestionImage } from '../components/QuestionImage'
-import { Road } from '../components/ui'
+import { RunBar } from '../components/ui'
 import { flashcards, type LessonId } from '../data/lessons'
+import { Scene } from '../components/Scene'
 import { useBack } from '../lib/back'
 import { shuffle } from '../lib/select'
 
@@ -35,6 +36,7 @@ export function Flashcards({ id, onDone, onExit }: Props) {
   if (!card) {
     return (
       <main>
+        <Scene at={1} party />
         <h1>הכרת את כל הכרטיסיות בסבב</h1>
         <button className="btn primary" onClick={onExit}>
           חזרה לשיעור
@@ -54,21 +56,15 @@ export function Flashcards({ id, onDone, onExit }: Props) {
 
   return (
     <main>
-      <div className="topline">
-        <button className="btn small" onClick={onExit}>
-          יציאה
-        </button>
-        <span>נשארו {queue.length}</span>
-      </div>
-      <Road value={known} max={known + queue.length} label="כרטיסיות שהכרת" />
+      <RunBar value={known} max={known + queue.length} label="כרטיסיות שהכרת" count={`${known}/${known + queue.length}`} onExit={onExit} />
       <h1 className="question">מה זה אומר?</h1>
       <QuestionImage key={turn} url={card.image} onSkip={() => next(true)} />
       {open ? (
         <>
-          <p className="rule" role="status">
+          <p className="rule meaning" role="status">
             {card.meaning}
           </p>
-          <div className="row">
+          <div className="row end">
             <button className="btn primary" onClick={() => next(true)}>
               ידעתי
             </button>
@@ -78,7 +74,7 @@ export function Flashcards({ id, onDone, onExit }: Props) {
           </div>
         </>
       ) : (
-        <button className="btn primary" onClick={() => setOpen(true)}>
+        <button className="btn primary end" onClick={() => setOpen(true)}>
           הצג פירוש
         </button>
       )}

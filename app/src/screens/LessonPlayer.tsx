@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { QuestionImage } from '../components/QuestionImage'
+import { Scene } from '../components/Scene'
+import { Icon } from '../components/Icon'
 import { SignShape } from '../components/SignShape'
-import { Options, Rationale, Road, Why } from '../components/ui'
+import { Options, Rationale, RunBar, Verdict, Why } from '../components/ui'
 import { getLesson, type LessonId } from '../data/lessons'
 import { getQuestion, type Question } from '../data/questions'
 import { useBack } from '../lib/back'
+import { lessonLook } from '../lib/look'
 
 interface Props {
   id: LessonId
@@ -29,7 +32,8 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
   if (!card) {
     return (
       <main>
-        <h1>סיימת את השיעור</h1>
+        <Scene at={1} party />
+        <h1>סיימת את השיעור!</h1>
         <h2>מה לזכור</h2>
         <ul className="recap">
           {cards.map((c) => (
@@ -60,15 +64,7 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
 
   return (
     <main>
-      <div className="topline">
-        <button className="btn small" onClick={onExit}>
-          יציאה
-        </button>
-        <span>
-          {step + 1} מתוך {cards.length}
-        </span>
-      </div>
-      <Road value={step + (asking ? 0.5 : 0)} max={cards.length} label={`התקדמות בשיעור ${title}`} />
+      <RunBar value={step + (asking ? 0.5 : 0)} max={cards.length} label={`התקדמות בשיעור ${title}`} count={`${step + 1}/${cards.length}`} onExit={onExit} />
 
       {asking && question ? (
         <>
@@ -84,9 +80,9 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
             }}
           />
           {chosen !== null ? (
-            <div className="feedback" role="status">
+            <div className={`feedback ${chosen === question.correctIndex ? 'ok' : 'miss'}`} role="status">
               <Rationale question={question}>
-                <h2 className={chosen === question.correctIndex ? 'good' : 'bad'}>{chosen === question.correctIndex ? 'נכון' : 'לא מדויק'}</h2>
+                <Verdict ok={chosen === question.correctIndex} />
               </Rationale>
               <button className="btn primary" onClick={forward}>
                 המשך
@@ -100,18 +96,24 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
         </>
       ) : (
         <>
-          <h1>{card.title}</h1>
-          {card.signs && (
-            <div className="signs">
-              {card.signs.map((s) => (
-                <SignShape key={s} shape={s} />
-              ))}
-            </div>
-          )}
-          <p className="rule">{card.rule}</p>
+          <section className={`idea ${lessonLook(id).tone}`} key={step}>
+            {card.signs ? (
+              <div className="signs">
+                {card.signs.map((s) => (
+                  <SignShape key={s} shape={s} />
+                ))}
+              </div>
+            ) : (
+              <span className="badge">
+                <Icon name={lessonLook(id).icon} />
+              </span>
+            )}
+            <h1>{card.title}</h1>
+            <p className="rule">{card.rule}</p>
+          </section>
           <Why>{card.why}</Why>
           {card.source && <p className="source">{card.source}</p>}
-          <button className="btn primary" onClick={() => (question ? setAsking(true) : forward())}>
+          <button className="btn primary end" onClick={() => (question ? setAsking(true) : forward())}>
             {question ? 'הבנתי, לשאלה' : 'הבנתי'}
           </button>
           {step > 0 && (

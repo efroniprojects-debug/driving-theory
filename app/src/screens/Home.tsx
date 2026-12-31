@@ -1,74 +1,72 @@
-import { countQuestions, Road } from '../components/ui'
+import { Icon } from '../components/Icon'
+import { Scene } from '../components/Scene'
+import { countQuestions, IconButton } from '../components/ui'
 import { lessons, type LessonId } from '../data/lessons'
 import { questions } from '../data/questions'
-import { isMistake, readiness, type Progress } from '../lib/progress'
+import { lessonLook } from '../lib/look'
+import { isMistake, type Progress } from '../lib/progress'
 import type { Filters } from '../lib/select'
 
 interface Props {
   progress: Progress
   examRunning: boolean
-  onLesson: (id: LessonId) => void
-  onLearn: () => void
+  /** ישר לתוך השיעור, בלי מסך ביניים */
+  onStart: (id: LessonId) => void
   onQuick: () => void
   onSetup: (f: Partial<Filters>) => void
   onExam: () => void
-  onReadiness: () => void
   onSettings: () => void
 }
 
-export function Home({ progress, examRunning, onLesson, onLearn, onQuick, onSetup, onExam, onReadiness, onSettings }: Props) {
+/** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
+export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onSettings }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
   const learned = lessons.filter((l) => progress.lessons[l.id]?.done).length
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
-  const { percent } = readiness(progress)
+  const started = learned > 0 || !!(next && progress.lessons[next.id])
   return (
-    <main>
-      <header className="header">
-        <h1>היי</h1>
-        <button className="btn small" onClick={onSettings}>
-          הגדרות
-        </button>
-      </header>
+    <main className="home">
+      <Scene at={learned / lessons.length} party={!next} className="top">
+        <div>
+          <h1>היי!</h1>
+          <p>
+            {learned} מתוך {lessons.length} שיעורים מאחוריך
+          </p>
+        </div>
+        <IconButton icon="sliders" label="הגדרות" onClick={onSettings} />
+      </Scene>
 
-      <Road value={learned} max={lessons.length} label="שיעורים שסיימת" />
-      <p className="muted">
-        סיימת {learned} מתוך {lessons.length} שיעורים
-      </p>
+      <section className={`next ${next ? lessonLook(next.id).tone : 'sea'}`}>
+        <span className="badge">
+          <Icon name={next ? lessonLook(next.id).icon : 'flag'} />
+        </span>
+        <div>
+          <p>{next ? (started ? 'התחנה הבאה' : 'התחנה הראשונה') : 'סיימת את כל המסלול'}</p>
+          <h2>{next ? next.title : 'שומרים על הכושר'}</h2>
+          {next && <p>{next.cards.length} רעיונות קצרים</p>}
+        </div>
+        <button className="btn primary big" onClick={() => (next ? onStart(next.id) : onQuick())}>
+          {next ? (started ? 'ממשיכים' : 'יוצאים לדרך') : '10 שאלות מכל הנושאים'}
+          <Icon name="go" />
+        </button>
+      </section>
 
-      {next ? (
-        <button className="btn primary hero" onClick={() => onLesson(next.id)}>
-          <strong>{learned || progress.lessons[next.id] ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</strong>
-          <span>השיעור הבא: {next.title}</span>
+      <div className="tiles">
+        <button className="tile sky" onClick={onExam}>
+          <span className="badge">
+            <Icon name="timer" />
+          </span>
+          <strong>{examRunning ? 'להמשיך סימולציה' : 'סימולציה'}</strong>
+          <span>{examRunning ? 'השעון ממשיך לרוץ' : '30 שאלות, 40 דקות'}</span>
         </button>
-      ) : (
-        <button className="btn primary hero" onClick={onQuick}>
-          <strong>לתרגל</strong>
-          <span>10 שאלות מכל הנושאים</span>
-        </button>
-      )}
-
-      <nav className="menu">
-        <button className="btn item" onClick={onLearn}>
-          <strong>כל השיעורים</strong>
-          <span>לפי נושא, עם תרגול לכל שיעור</span>
-        </button>
-        <button className="btn item" onClick={() => onSetup({})}>
-          <strong>תרגול חופשי</strong>
-          <span>בחירת נושא ומספר שאלות</span>
-        </button>
-        <button className="btn item" onClick={() => onSetup({ mistakesOnly: true })} disabled={!mistakes}>
+        <button className="tile coral" onClick={() => onSetup({ mistakesOnly: true })} disabled={!mistakes}>
+          <span className="badge">
+            <Icon name="retry" />
+          </span>
           <strong>הטעויות שלי</strong>
           <span>{mistakes ? `${countQuestions(mistakes)} לחזרה` : 'אין טעויות פתוחות'}</span>
         </button>
-        <button className="btn item" onClick={onExam}>
-          <strong>{examRunning ? 'להמשיך את הסימולציה' : 'סימולציה'}</strong>
-          <span>{examRunning ? 'השעון ממשיך לרוץ' : '30 שאלות, 40 דקות, כמו במבחן'}</span>
-        </button>
-        <button className="btn item" onClick={onReadiness}>
-          <strong>מד מוכנות</strong>
-          <span>{percent === null ? 'יתמלא אחרי התרגול הראשון' : `${percent}% הצלחה`}</span>
-        </button>
-      </nav>
+      </div>
     </main>
   )
 }

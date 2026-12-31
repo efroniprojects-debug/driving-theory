@@ -54,7 +54,7 @@ export function Settings({ display, progress, onDisplay, onBack, onImport, onRes
     .join('-')
 
   return (
-    <main>
+    <main className="settings">
       <Header title="הגדרות" onBack={onBack} />
       <fieldset>
         <legend>גודל טקסט</legend>
