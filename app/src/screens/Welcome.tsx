@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import type { AccountControls } from '../account/useAccount'
+import { SignInTile } from '../components/AccountPanel'
 import { Icon } from '../components/Icon'
 import { Scene } from '../components/Scene'
 import { DarkButton } from '../components/ui'
@@ -11,7 +13,7 @@ const HOME_SCREEN = {
 }
 
 /** כניסה ראשונה לאתר: להוריד ל-Android או להמשיך בדפדפן. באייפון אי אפשר להתקין APK. */
-export function Welcome({ dark, onDark, onWeb }: { dark: boolean; onDark: (dark: boolean) => void; onWeb: () => void }) {
+export function Welcome({ account, dark, onDark, onWeb }: { account: AccountControls; dark: boolean; onDark: (dark: boolean) => void; onWeb: () => void }) {
   const [downloading, setDownloading] = useState(false)
   const on = device()
 
@@ -29,6 +31,8 @@ export function Welcome({ dark, onDark, onWeb }: { dark: boolean; onDark: (dark:
       <p className="pitch">
         תיאוריה בחינם. <strong>יוצאים לדרך!</strong>
       </p>
+
+      <SignInTile account={account} onDone={onWeb} />
 
       {on !== 'ios' && (
         <section className="tile sea">

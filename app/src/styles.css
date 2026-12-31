@@ -1547,6 +1547,16 @@ dialog::backdrop {
   width: 1.4rem;
   height: 1.4rem;
 }
+.sign-in {
+  border: 2px solid var(--quiet);
+  background: var(--card);
+}
+button.sign-in {
+  box-shadow: 0 0.25rem 0 var(--quiet);
+}
+.sign-in .badge {
+  background: #fff;
+}
 .account .btn:has(> .google) {
   display: inline-flex;
   align-items: center;

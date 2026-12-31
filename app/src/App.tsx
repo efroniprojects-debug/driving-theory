@@ -102,6 +102,7 @@ export function App() {
       <>
         {splash}
         <Welcome
+          account={account}
           dark={display.dark}
           onDark={onDark}
           onWeb={() => {
@@ -141,6 +142,7 @@ export function App() {
         return (
           <Home
             progress={progress}
+            account={account}
             examRunning={exam !== null}
             onStart={(id) => setScreen({ name: 'cards', id })}
             onQuick={quick}
