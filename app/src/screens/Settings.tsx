@@ -1,5 +1,7 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useRef, useState } from 'react'
+import { accountsOn, type AccountControls } from '../account/useAccount'
+import { AccountPanel } from '../components/AccountPanel'
 import { Coffee, CONTACT, MAILTO } from '../components/Contact'
 import { Confirm, countQuestions, Header } from '../components/ui'
 import { ShareButton } from '../components/ShareButton'
@@ -39,6 +41,7 @@ const SCALES: [number, string][] = [
 interface Props {
   display: Display
   progress: Progress
+  account: AccountControls
   onDisplay: (d: Display) => void
   onBack: () => void
   onTour: () => void
@@ -46,7 +49,7 @@ interface Props {
   onReset: () => void
 }
 
-export function Settings({ display, progress, onDisplay, onBack, onTour, onImport, onReset }: Props) {
+export function Settings({ display, progress, account, onDisplay, onBack, onTour, onImport, onReset }: Props) {
   const [asking, setAsking] = useState(false)
   const [note, setNote] = useState('')
   const [imported, setImported] = useState<Progress | null>(null)
@@ -104,7 +107,10 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
       </fieldset>
 
       <h2>ההתקדמות שלי</h2>
-      <p className="muted">נשמרת במכשיר הזה בלבד. ייצוא שומר עותק לקובץ, וייבוא מחזיר אותו, גם בטלפון אחר.</p>
+      {accountsOn && <AccountPanel account={account} />}
+      <p className="muted">
+        ייצוא שומר עותק של ההתקדמות לקובץ, וייבוא מחזיר אותו.
+      </p>
       <div className="row">
         <button className="btn" data-tour="export" onClick={() => run(async () => setNote(await saveFile(`theory-${stamp}.json`, toJson(progress), 'application/json')), 'הייצוא לא הצליח. נסה שוב.')}>
           ייצוא
@@ -166,7 +172,7 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
       {imported && (
         <Confirm
           title="להחליף את ההתקדמות?"
-          text={`בקובץ יש ${countQuestions(Object.keys(imported.answers).length)} שענית עליהן. הוא יחליף את מה ששמור עכשיו במכשיר.`}
+          text={`בקובץ יש ${countQuestions(Object.keys(imported.answers).length)} שענית עליהן. הוא יחליף את מה ששמור עכשיו במכשיר${account.email === null ? '' : ' ובחשבון'}.`}
           yes="החלף"
           no="ביטול"
           onNo={() => setImported(null)}
@@ -181,7 +187,7 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
       {asking && (
         <Confirm
           title="לאפס את ההתקדמות?"
-          text="כל השיעורים, התשובות, הטעויות והסימולציות יימחקו מהמכשיר. אי אפשר לבטל את זה."
+          text={`כל השיעורים, התשובות, הטעויות והסימולציות יימחקו מהמכשיר${account.email === null ? '' : ' ומהחשבון, בכל המכשירים'}. אי אפשר לבטל את זה.`}
           yes="אפס הכול"
           no="לא, להשאיר"
           onNo={() => setAsking(false)}

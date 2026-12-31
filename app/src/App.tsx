@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useAccount } from './account/useAccount'
 import { TabBar, type Tab } from './components/TabBar'
 import { Tour, TOUR } from './components/Tour'
 import { cases, lessonCases, type Case } from './data/cases'
@@ -11,6 +12,7 @@ import { noFilters, pickExam, pickPractice, pickQuiz, shuffle, type Filters } fr
 import { EXAM, loadSaved, PROGRESS } from './lib/saved'
 import { inBrowser } from './lib/platform'
 import { load, remove, save } from './lib/storage'
+import { setCalm } from './lib/update'
 import { Cases } from './screens/Cases'
 import { Exam } from './screens/Exam'
 import { Flashcards } from './screens/Flashcards'
@@ -62,6 +64,8 @@ export function App() {
 
   useEffect(() => applyDisplay(display), [display])
   useEffect(() => void window.scrollTo(0, 0), [screen])
+  // גרסה חדשה של האתר נטענת רק במסכים שאין בהם מה לאבד
+  useEffect(() => setCalm(!welcome && tour === null && ['home', 'learn', 'readiness'].includes(screen.name)), [screen, welcome, tour])
 
   const updateDisplay = (d: Display) => {
     setDisplay(d)
@@ -73,6 +77,10 @@ export function App() {
     setProgress(p)
     void save(PROGRESS, p)
   }
+
+  /** מסכים שבאמצע שלהם לא מסנכרנים */
+  const running = ['practice', 'exam', 'cards', 'flashcards', 'cases'].includes(screen.name)
+  const account = useAccount(progress, !running, updateProgress)
 
   const updateExam = (e: ExamState | null) => {
     setExam(e)
@@ -94,6 +102,7 @@ export function App() {
       <>
         {splash}
         <Welcome
+          account={account}
           dark={display.dark}
           onDark={onDark}
           onWeb={() => {
@@ -133,6 +142,7 @@ export function App() {
         return (
           <Home
             progress={progress}
+            account={account}
             examRunning={exam !== null}
             onStart={(id) => setScreen({ name: 'cards', id })}
             onQuick={quick}
@@ -264,13 +274,16 @@ export function App() {
             onDisplay={updateDisplay}
             onBack={home}
             onTour={() => tourStep(0)}
+            account={account}
             onImport={(p) => {
               updateProgress(p)
               updateExam(null)
+              account.replaced()
             }}
             onReset={() => {
               updateProgress(emptyProgress())
               updateExam(null)
+              account.replaced()
             }}
           />
         )

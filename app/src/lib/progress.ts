@@ -39,7 +39,7 @@ export interface Progress {
 }
 
 export const RECENT_LIMIT = 100
-const EXAMS_LIMIT = 50
+export const EXAMS_LIMIT = 50
 
 export const emptyProgress = (): Progress => ({ answers: {}, recent: [], streak: 0, bestStreak: 0, exams: [], lessons: {} })
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { accountsOn } from '../account/useAccount'
 import { useBack } from '../lib/back'
 
 interface Step {
@@ -14,12 +15,12 @@ export const TOUR: Step[] = [
   { screen: 'home', at: 'exam', text: 'סימולציה כמו במבחן: 30 שאלות ב-40 דקות.' },
   { screen: 'home', at: 'learn', text: 'במסלול נמצאים כל השיעורים, לפי נושא.' },
   { screen: 'home', at: 'settings', text: 'כאן ההגדרות: גודל הטקסט, ושמירה של ההתקדמות.' },
-  {
-    screen: 'settings',
-    at: 'export',
-    text: 'ההתקדמות נשמרת רק כאן. לפני מחיקה, או מעבר בין האפליקציה לדפדפן, לוחצים "ייצוא" ושומרים קובץ.',
-  },
-  { screen: 'settings', at: 'import', text: 'ובמקום החדש לוחצים "ייבוא", בוחרים את הקובץ, וממשיכים מאותה נקודה.' },
+  ...(accountsOn
+    ? [{ screen: 'settings' as const, at: 'account', text: 'מתחברים עם Google, וההתקדמות נשמרת בכל מכשיר. לא חובה.' }]
+    : [
+        { screen: 'settings' as const, at: 'export', text: '"ייצוא" שומר את ההתקדמות לקובץ.' },
+        { screen: 'settings' as const, at: 'import', text: '"ייבוא" מחזיר אותה מהקובץ, וממשיכים מאותה נקודה.' },
+      ]),
 ]
 
 const PAD = 6

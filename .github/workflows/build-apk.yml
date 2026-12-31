@@ -44,12 +44,23 @@ jobs:
 
       - run: npm ci
       - run: npm test
+      # בלי המשתנה הסודי הבנייה עוברת, והכניסה עם Google פשוט לא מוצגת
       - run: npm run build
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - run: npx cap sync android
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: app/android
 
+      # מענף אחר ה-APK נשמר רק להורדה מדף הריצה, בלי גרסה חדשה למשתמשים
+      - uses: actions/upload-artifact@v6
+        if: github.ref_type != 'tag' && github.ref_name != github.event.repository.default_branch
+        with:
+          name: Driving-Theory-test
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publish to Releases
+        if: github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
