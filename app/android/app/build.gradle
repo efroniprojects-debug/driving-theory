@@ -23,7 +23,7 @@ android {
         }
     }
     signingConfigs {
-        // מפתח debug קבוע: כך כל APK חדש מתקין מעל הקודם בלי למחוק את ההתקדמות
+        // מפתח debug קבוע: כך כל APK חדש מתקין מעל הקודם בלי למחוק את ההתקדמות, וה-SHA-1 שרשום ב-Firebase לא משתנה
         debug {
             storeFile file("debug.keystore")
             storePassword "android"
@@ -51,3 +51,4 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+apply plugin: 'com.google.gms.google-services'

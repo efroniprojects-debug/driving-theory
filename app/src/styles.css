@@ -1535,3 +1535,35 @@ dialog::backdrop {
 .license {
   max-width: 24rem;
 }
+
+/* חשבון Google */
+.account {
+  display: grid;
+  gap: 0.8rem;
+  scroll-margin-top: 5rem;
+}
+.google {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.account .btn:has(> .google) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--round);
+  background: var(--tone-soft);
+}
+.who > div {
+  min-width: 0;
+}
+.who bdi {
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useAccount } from './account/useAccount'
 import { TabBar, type Tab } from './components/TabBar'
 import { Tour, TOUR } from './components/Tour'
 import { cases, lessonCases, type Case } from './data/cases'
@@ -73,6 +74,10 @@ export function App() {
     setProgress(p)
     void save(PROGRESS, p)
   }
+
+  /** מסכים שבאמצע שלהם לא מסנכרנים */
+  const running = ['practice', 'exam', 'cards', 'flashcards', 'cases'].includes(screen.name)
+  const account = useAccount(progress, !running, updateProgress)
 
   const updateExam = (e: ExamState | null) => {
     setExam(e)
@@ -264,13 +269,16 @@ export function App() {
             onDisplay={updateDisplay}
             onBack={home}
             onTour={() => tourStep(0)}
+            account={account}
             onImport={(p) => {
               updateProgress(p)
               updateExam(null)
+              account.replaced()
             }}
             onReset={() => {
               updateProgress(emptyProgress())
               updateExam(null)
+              account.replaced()
             }}
           />
         )
