@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Question } from '../data/questions'
+import { ORIGIN_NOTES, type Question } from '../data/questions'
 import { reasonFor } from '../data/reasons'
 import { QuestionImage } from './QuestionImage'
 
@@ -82,6 +82,7 @@ export function Rationale({ question, children }: { question: Question; children
       <p>{question.rationale}</p>
       {reason && <Why>{reason}</Why>}
       {question.ruleOrSignRef && <span className="tag">תמרור / תקנה: {question.ruleOrSignRef}</span>}
+      <p className="muted">{ORIGIN_NOTES[question.origin]}</p>
     </div>
   )
 }

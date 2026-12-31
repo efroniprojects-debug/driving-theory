@@ -30,7 +30,7 @@ type Screen =
   | { name: 'readiness' }
   | { name: 'settings' }
 
-const BANNER = 'מאגר מבוסס גרסת 2021 — ודא חוקי מלווה/מהירות עדכניים מול משרד התחבורה'
+const BANNER = 'המאגר הרשמי, הושווה למאגר 2026. לפני המבחן ודא שינויים'
 
 export function App() {
   const [display, setDisplay] = useState<Display>(defaultDisplay)
