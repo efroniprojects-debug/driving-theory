@@ -1,2 +1,5 @@
 node_modules
+# מפתחות Firebase לא נכנסים למאגר ציבורי, בשום תיקייה
+google-services*.json
+!google-services.placeholder.json
 .DS_Store

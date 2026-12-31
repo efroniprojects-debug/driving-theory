@@ -26,7 +26,7 @@ export function Login({ blocked, onSignedIn }: { blocked: boolean; onSignedIn: (
 
   return (
     <main className="center login">
-      <img src="/icon.svg" alt="" width="112" height="112" />
+      <img className="logo" src="/logo.webp" alt="Efroni Projects" width="720" height="754" />
       <h1>תיאוריה בדרך</h1>
       <p>שאלה אחת בכל פעם, עד הרישיון.</p>
       {authConfigured ? (

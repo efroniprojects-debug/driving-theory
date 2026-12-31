@@ -451,6 +451,15 @@ dialog::backdrop {
   background: var(--bad-soft);
   color: var(--bad);
 }
+.logo {
+  width: min(17rem, 72vw);
+  height: auto;
+  border-radius: 1.2rem;
+}
+.logo.small {
+  width: 8rem;
+  margin: var(--gap) auto 0;
+}
 .login .btn {
   min-width: 16rem;
 }

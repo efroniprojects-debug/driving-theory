@@ -96,6 +96,8 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
         התנתקות
       </button>
 
+      <img className="logo small" src="/logo.webp" alt="Efroni Projects" width="720" height="754" />
+
       {asking && (
         <Confirm
           title="לאפס את ההתקדמות?"
