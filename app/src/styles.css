@@ -1567,3 +1567,21 @@ dialog::backdrop {
 .who bdi {
   overflow-wrap: anywhere;
 }
+
+/* גרסה חדשה ל-APK */
+.update {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem;
+  border-radius: var(--round);
+  background: var(--tone-soft);
+}
+.update > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.update .btn {
+  flex: 1;
+}

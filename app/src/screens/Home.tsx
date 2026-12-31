@@ -1,6 +1,7 @@
 import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
 import { Scene } from '../components/Scene'
+import { UpdateStrip } from '../components/UpdateStrip'
 import { countQuestions, DarkButton, IconButton } from '../components/ui'
 import { lessons, type LessonId } from '../data/lessons'
 import { questions } from '../data/questions'
@@ -44,6 +45,8 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
         <DarkButton dark={dark} onDark={onDark} />
         <IconButton icon="sliders" label="הגדרות" tour="settings" onClick={onSettings} />
       </Scene>
+
+      <UpdateStrip />
 
       <section className={`next ${next ? lessonLook(next.id).tone : 'sea'}`}>
         <span className="badge">

@@ -29,6 +29,9 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['apple-touch-icon.png', 'logo.webp'],
       workbox: {
+        // בלי injectRegister התוסף לא מוסיף את שתי אלה, וגרסה חדשה מחכה עד שכל הלשוניות נסגרות
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
       manifest: {
