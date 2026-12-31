@@ -1,4 +1,6 @@
-import { Header, Road } from '../components/ui'
+import { Icon } from '../components/Icon'
+import { Header } from '../components/ui'
+import { topicLook } from '../lib/look'
 import { questions } from '../data/questions'
 import { MIN_ANSWERS, readiness, RECENT_LIMIT, topicStats, weakTopics, type Progress, type ReadinessLevel } from '../lib/progress'
 
@@ -9,46 +11,50 @@ const TEXT: Record<ReadinessLevel, [string, string]> = {
   ready: ['מוכן', 'ההצלחה גבוהה ועברת שתי סימולציות ברצף.'],
 }
 
-export function ReadinessScreen({ progress, onBack, onTopic }: { progress: Progress; onBack: () => void; onTopic: (t: string) => void }) {
+export function ReadinessScreen({ progress, onTopic }: { progress: Progress; onTopic: (t: string) => void }) {
   const r = readiness(progress)
   const stats = topicStats(progress, questions)
   const weak = weakTopics(stats)
   const [title, text] = TEXT[r.level]
   return (
     <main>
-      <Header title="מד מוכנות" onBack={onBack} />
-      <section className="card gauge">
+      <Header title="מד מוכנות" />
+      <section className="gauge">
+        <Speedometer percent={r.percent} />
         <h2>{title}</h2>
-        <p className="score">
-          {r.percent === null ? 'אין עדיין נתונים' : <bdi>{r.percent}%</bdi>}
-          {r.percent !== null && <small> הצלחה ב-{progress.recent.length} התשובות האחרונות</small>}
-        </p>
-        <Road value={r.percent ?? 0} max={100} label="אחוז הצלחה" />
+        <p className="muted">{r.percent === null ? 'אין עדיין נתונים' : `הצלחה ב-${progress.recent.length} התשובות האחרונות`}</p>
         <p>{text}</p>
       </section>
 
-      <div className="row">
-        <section className="card">
-          <h2>רצף הצלחות</h2>
-          <p className="score">{progress.streak}</p>
-          <p className="muted">שיא: {progress.bestStreak}</p>
+      <div className="tiles">
+        <section className="tile coral">
+          <span className="badge">
+            <Icon name="flame" />
+          </span>
+          <strong className="number">{progress.streak}</strong>
+          <span>נכונות ברצף (שיא: {progress.bestStreak})</span>
         </section>
-        <section className="card">
-          <h2>סימולציות שעברת</h2>
-          <p className="score">{progress.exams.filter((e) => e.passed).length}</p>
-          <p className="muted">מתוך {progress.exams.length}</p>
+        <section className="tile sky">
+          <span className="badge">
+            <Icon name="flag" />
+          </span>
+          <strong className="number">{progress.exams.filter((e) => e.passed).length}</strong>
+          <span>סימולציות שעברת, מתוך {progress.exams.length}</span>
         </section>
       </div>
 
-      <h2>נושאים חלשים</h2>
+      <h2>איפה כדאי להתחזק</h2>
       {weak.length ? (
         <ul className="topics">
           {weak.map((t) => (
             <li key={t.topic}>
-              <button className="btn item" onClick={() => onTopic(t.topic)}>
+              <button className={`tile wide ${topicLook(t.topic).tone}`} onClick={() => onTopic(t.topic)}>
+                <span className="badge">
+                  <Icon name={topicLook(t.topic).icon} />
+                </span>
                 <strong>{t.topic}</strong>
                 <span>
-                  <bdi>{t.percent}%</bdi> נכון מתוך {t.answered} שאלות. לתרגול
+                  <bdi>{t.percent}%</bdi> נכון מתוך {t.answered} שאלות
                 </span>
               </button>
             </li>
@@ -58,5 +64,33 @@ export function ReadinessScreen({ progress, onBack, onTopic }: { progress: Progr
         <p className="muted">אין כרגע נושא חלש. נושא מופיע כאן אחרי 5 תשובות לפחות, אם יש בו טעויות.</p>
       )}
     </main>
+  )
+}
+
+const point = (percent: number, r: number) => {
+  const a = Math.PI * (percent / 100)
+  return `${(120 - r * Math.cos(a)).toFixed(1)} ${(120 - r * Math.sin(a)).toFixed(1)}`
+}
+const arc = (from: number, to: number) => `M${point(from, 96)}A96 96 0 0 1 ${point(to, 96)}`
+
+/** מד מהירות: האזור הירוק מתחיל ב-90%, כמו הדרישה ל"מוכן". */
+function Speedometer({ percent }: { percent: number | null }) {
+  return (
+    <svg className="speedo" viewBox="0 0 240 136" role="img" aria-label={percent === null ? 'אין עדיין נתונים' : `${percent}% הצלחה`}>
+      <g fill="none" strokeWidth="22">
+        <path d={arc(0, 79)} stroke="#ffb59f" />
+        <path d={arc(80, 89)} stroke="#ffd33d" />
+        <path d={arc(90, 100)} stroke="#25b59a" />
+      </g>
+      <g className="needle" style={{ rotate: `${((percent ?? 0) / 100) * 180}deg` }}>
+        <path d="M120 112.5 44 120l76 7.5Z" fill="#1b2340" />
+      </g>
+      <circle cx="120" cy="120" r="12" fill="#1b2340" />
+      {percent !== null && (
+        <text x="120" y="92" textAnchor="middle">
+          {percent}%
+        </text>
+      )}
+    </svg>
   )
 }

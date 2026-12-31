@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Confirm, countQuestions, Options, Road } from '../components/ui'
+import { Confirm, countQuestions, IconButton, Options, Road } from '../components/ui'
+import { Icon } from '../components/Icon'
 import { QuestionImage } from '../components/QuestionImage'
 import { getQuestion, questions } from '../data/questions'
 import { useBack } from '../lib/back'
@@ -58,13 +59,12 @@ export function Exam({ state, onChange, onFinish, onAbandon, onPause }: Props) {
   return (
     <main>
       <div className="topline">
-        <button className="btn small" onClick={() => setLeaving(true)}>
-          יציאה
-        </button>
-        <span>
-          {index + 1} מתוך {total}
+        <IconButton icon="close" label="יציאה" onClick={() => setLeaving(true)} />
+        <span className="count">
+          שאלה {index + 1} מתוך {total}
         </span>
         <button className={`clock ${left <= 300 ? 'late' : ''}`} onClick={() => setShowClock(!showClock)} aria-label={showClock ? `נותרו ${formatTime(left)}. הסתר שעון` : 'הצג שעון'}>
+          <Icon name="timer" />
           {showClock ? <bdi>{formatTime(left)}</bdi> : 'הצג שעון'}
         </button>
       </div>
@@ -99,7 +99,7 @@ export function Exam({ state, onChange, onFinish, onAbandon, onPause }: Props) {
           <h1 className="question">{q.question}</h1>
           {q.imageUrl && <QuestionImage key={q.id} url={q.imageUrl} onSkip={swap} skipLabel="המשך לשאלה אחרת" />}
           <Options question={q} chosen={state.answers[index]} reveal={false} onChoose={(i) => onChange({ ...state, answers: state.answers.with(index, i) })} />
-          <div className="row">
+          <div className="row end">
             <button className="btn" disabled={index === 0} onClick={() => go(index - 1)}>
               הקודמת
             </button>

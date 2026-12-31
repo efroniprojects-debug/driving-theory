@@ -48,7 +48,7 @@ export function Settings({ display, progress, onDisplay, onBack, onSignOut, onRe
   const day = new Date().toISOString().slice(0, 10)
 
   return (
-    <main>
+    <main className="settings">
       <Header title="הגדרות" onBack={onBack} />
       <fieldset>
         <legend>גודל טקסט</legend>

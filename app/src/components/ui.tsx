@@ -1,29 +1,60 @@
 import type { ReactNode } from 'react'
 import type { Question } from '../data/questions'
 import { reasonFor } from '../data/reasons'
+import { Icon, type IconName } from './Icon'
 import { QuestionImage } from './QuestionImage'
+import { Car } from './Scene'
 
 export const countQuestions = (n: number) => (n === 1 ? 'שאלה אחת' : `${n} שאלות`)
 
-/** פס ההתקדמות מצויר ככביש: קו ההפרדה מתמלא ככל שמתקדמים. */
+/** פס ההתקדמות מצויר ככביש, והמכונית נוסעת עליו ככל שמתקדמים. */
 export function Road({ value, max, label }: { value: number; max: number; label: string }) {
+  const share = max ? value / max : 0
   return (
     <div className="road" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-label={label}>
-      <div className="road-done" style={{ inlineSize: `${max ? (value / max) * 100 : 0}%` }} />
+      <div className="road-done" style={{ inlineSize: `${share * 100}%` }} />
+      <div className="road-car" style={{ insetInlineStart: `calc((100% - 2.6rem) * ${share})` }}>
+        <Car />
+      </div>
     </div>
   )
 }
 
-export function Header({ title, onBack }: { title: string; onBack: () => void }) {
+export const IconButton = ({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) => (
+  <button className="round" onClick={onClick} aria-label={label}>
+    <Icon name={icon} />
+  </button>
+)
+
+/** מסכים שנמצאים בסרגל התחתון לא צריכים כפתור חזרה. */
+export function Header({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
     <header className="header">
-      <button className="btn small" onClick={onBack}>
-        חזרה
-      </button>
+      {onBack && <IconButton icon="back" label="חזרה" onClick={onBack} />}
       <h1>{title}</h1>
     </header>
   )
 }
+
+/** השורה העליונה בזמן שיעור, תרגול וכרטיסיות: יציאה, כביש, וכמה עשינו. */
+export function RunBar({ value, max, label, count, onExit }: { value: number; max: number; label: string; count: string; onExit: () => void }) {
+  return (
+    <div className="runbar">
+      <IconButton icon="close" label="יציאה" onClick={onExit} />
+      <Road value={value} max={max} label={label} />
+      <span className="count">{count}</span>
+    </div>
+  )
+}
+
+export const Verdict = ({ ok }: { ok: boolean }) => (
+  <h2 className={`verdict ${ok ? 'good' : 'bad'}`}>
+    <span>
+      <Icon name={ok ? 'check' : 'retry'} />
+    </span>
+    {ok ? 'נכון!' : 'לא מדויק'}
+  </h2>
+)
 
 export function Options({
   question,
@@ -68,7 +99,10 @@ export function Options({
 export function Why({ children }: { children: ReactNode }) {
   return (
     <div className="why">
-      <strong>למה?</strong>
+      <strong>
+        <Icon name="bulb" />
+        למה?
+      </strong>
       <p>{children}</p>
     </div>
   )

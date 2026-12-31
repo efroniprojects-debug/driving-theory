@@ -1,4 +1,5 @@
 import { MistakeList } from '../components/ui'
+import { Scene } from '../components/Scene'
 import { getQuestion } from '../data/questions'
 import { formatTime, type ExamState } from '../lib/exam'
 import type { ExamRecord } from '../lib/progress'
@@ -15,7 +16,8 @@ export function ExamResult({ exam, record, onPracticeMistakes, onHome }: Props) 
   const misses = record.wrongIds.map((id) => ({ question: getQuestion(id)!, chosen: exam.answers[exam.ids.indexOf(id)] }))
   return (
     <main>
-      <h1 className={record.passed ? 'good' : ''}>{record.passed ? 'עברת' : 'עוד לא הפעם'}</h1>
+      <Scene at={record.score / record.total} party={record.passed} />
+      <h1>{record.passed ? 'עברת!' : 'עוד לא הפעם'}</h1>
       <p className="score">
         {record.score} <small>מתוך {record.total}</small>
       </p>

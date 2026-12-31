@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { MistakeList, Options, Rationale, Road, type Miss } from '../components/ui'
+import { MistakeList, Options, Rationale, RunBar, Verdict, type Miss } from '../components/ui'
+import { Scene } from '../components/Scene'
 import { QuestionImage } from '../components/QuestionImage'
 import { getLesson, lessonOf, type LessonId } from '../data/lessons'
 import type { Question } from '../data/questions'
 import { useBack } from '../lib/back'
+import { lessonLook } from '../lib/look'
+import { Icon } from '../components/Icon'
 
 interface Props {
   round: Question[]
@@ -37,7 +40,8 @@ export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) 
       .map(([id]) => getLesson(id as LessonId))
     return (
       <main>
-        <h1>הסבב הסתיים</h1>
+        <Scene at={answered ? right / answered : 0} party={answered > 0 && right / answered >= 0.8} />
+        <h1>{answered > 0 && right / answered >= 0.8 ? 'סבב מעולה!' : 'הסבב הסתיים'}</h1>
         <p className="score">
           {right} <small>מתוך {answered} נכונות</small>
         </p>
@@ -51,7 +55,10 @@ export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) 
           <>
             <h2>כדאי לרענן</h2>
             {review.map((l) => (
-              <button key={l.id} className="btn item" onClick={() => onLesson(l.id)}>
+              <button key={l.id} className={`tile wide ${lessonLook(l.id).tone}`} onClick={() => onLesson(l.id)}>
+                <span className="badge">
+                  <Icon name={lessonLook(l.id).icon} />
+                </span>
                 <strong>{l.title}</strong>
                 <span>לשיעור</span>
               </button>
@@ -78,22 +85,14 @@ export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) 
 
   return (
     <main>
-      <div className="topline">
-        <button className="btn small" onClick={onExit}>
-          יציאה
-        </button>
-        <span>
-          {index + 1} מתוך {round.length}
-        </span>
-      </div>
-      <Road value={index + (chosen === null ? 0 : 1)} max={round.length} label="התקדמות בסבב" />
+      <RunBar value={index + (chosen === null ? 0 : 1)} max={round.length} label="התקדמות בסבב" count={`${index + 1}/${round.length}`} onExit={onExit} />
       <h1 className="question">{q.question}</h1>
       {q.imageUrl && <QuestionImage key={q.id} url={q.imageUrl} onSkip={chosen === null ? next : undefined} />}
       <Options question={q} chosen={chosen} reveal={chosen !== null} onChoose={choose} />
       {chosen !== null && (
-        <div ref={feedback} className="feedback" role="status">
+        <div ref={feedback} className={`feedback ${chosen === q.correctIndex ? 'ok' : 'miss'}`} role="status">
           <Rationale question={q}>
-            <h2 className={chosen === q.correctIndex ? 'good' : 'bad'}>{chosen === q.correctIndex ? 'נכון' : 'לא מדויק'}</h2>
+            <Verdict ok={chosen === q.correctIndex} />
           </Rationale>
           <button className="btn primary" onClick={next}>
             {index + 1 === round.length ? 'לסיכום' : 'לשאלה הבאה'}
