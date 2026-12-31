@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { merge, same } from '../lib/merge'
 import { emptyProgress, type Progress } from '../lib/progress'
 import { load, remove, save } from '../lib/storage'
+import { hold } from '../lib/update'
 import type { Account } from './cloud'
 
 /** בלי הגדרות Firebase בבנייה, הכניסה עם Google לא מוצגת והכול נשאר על המכשיר. */
@@ -143,7 +144,7 @@ export function useAccount(progress: Progress | null, resting: boolean, onProgre
 
   const attempt = async (job: () => Promise<string>) => {
     try {
-      return await job()
+      return await hold(job)
     } catch (e) {
       return explain(e)
     }

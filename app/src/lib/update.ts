@@ -7,15 +7,26 @@ import { load, save } from './storage'
 let waiting = false
 let touched = false
 let calm = false
+let held = 0
 
 const tryReload = () => {
-  if (waiting && (!touched || calm) && !document.querySelector('dialog[open]')) location.reload()
+  if (waiting && !held && (!touched || calm) && !document.querySelector('dialog[open]')) location.reload()
 }
 
 /** App מדווח אם המסך הנוכחי מתאים לטעינה מחדש. */
 export function setCalm(value: boolean) {
   calm = value
   tryReload()
+}
+
+/** בלי טעינה מחדש בזמן שחלון הכניסה של Google פתוח. */
+export async function hold<T>(job: () => Promise<T>): Promise<T> {
+  held++
+  try {
+    return await job()
+  } finally {
+    held--
+  }
 }
 
 export function watchSite() {
