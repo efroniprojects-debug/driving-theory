@@ -1,13 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { TabBar, type Tab } from './components/TabBar'
-import { lessonQuestions, type LessonId } from './data/lessons'
+import { cases, lessonCases, type Case } from './data/cases'
+import { lessonQuestions, units, type LessonId } from './data/lessons'
 import { getQuestions, questions, type Question } from './data/questions'
 import { useBack } from './lib/back'
 import { gradeExam, startExam, type ExamState } from './lib/exam'
-import { emptyProgress, recordAnswer, updateLesson, type ExamRecord, type Progress } from './lib/progress'
-import { noFilters, pickExam, pickPractice, type Filters } from './lib/select'
+import { dueForReview, emptyProgress, quizKey, recordAnswer, REVIEW_LIMIT, updateLesson, type ExamRecord, type Progress } from './lib/progress'
+import { noFilters, pickExam, pickPractice, pickQuiz, shuffle, type Filters } from './lib/select'
 import { EXAM, loadSaved, PROGRESS } from './lib/saved'
 import { load, remove, save } from './lib/storage'
+import { Cases } from './screens/Cases'
 import { Exam } from './screens/Exam'
 import { Flashcards } from './screens/Flashcards'
 import { Home } from './screens/Home'
@@ -27,7 +29,8 @@ type Screen =
   | { name: 'learn' }
   | { name: 'signs' }
   | { name: 'lesson' | 'cards' | 'flashcards'; id: LessonId }
-  | { name: 'practice'; round: Question[]; key: number; lesson?: LessonId }
+  | { name: 'practice'; round: Question[]; key: number; lesson?: LessonId; unit?: number }
+  | { name: 'cases'; round: Case[]; lesson?: LessonId }
   | { name: 'exam' }
   | { name: 'result'; exam: ExamState; record: ExamRecord }
   | { name: 'readiness' }
@@ -64,7 +67,7 @@ export function App() {
 
   const home = () => setScreen({ name: 'home' })
   // בזמן תרגול וסימולציה המסכים עצמם מטפלים בחזרה, כדי לשאול לפני יציאה
-  useBack(home, !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards'].includes(screen.name))
+  useBack(home, !['home', 'practice', 'exam', 'lesson', 'cards', 'flashcards', 'cases'].includes(screen.name))
 
   const splash = (
     <div className="splash" aria-hidden>
@@ -73,12 +76,19 @@ export function App() {
   )
   if (!progress) return <>{splash}</>
 
-  const practice = (round: Question[], lesson?: LessonId) => round.length && setScreen({ name: 'practice', round, key: Date.now(), lesson })
-  const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), id)
+  const practice = (round: Question[], from: { lesson?: LessonId; unit?: number } = {}) => round.length && setScreen({ name: 'practice', round, key: Date.now(), ...from })
+  const practiceLesson = (id: LessonId) => practice(pickPractice(lessonQuestions(id), progress, 8), { lesson: id })
   const openLesson = (id: LessonId) => setScreen({ name: 'lesson', id })
   const learn = () => setScreen({ name: 'learn' })
   const answer = (q: Question, correct: boolean) => updateProgress(recordAnswer(progress, q.id, correct))
   const quick = () => practice(pickPractice(questions, progress, 10))
+
+  const review = () => {
+    const due = dueForReview(progress, questions).slice(0, REVIEW_LIMIT)
+    if (due.length) practice(due)
+    else quick()
+  }
+  const quiz = (unit: number) => practice(pickQuiz(units[unit].lessons.map((l) => lessonQuestions(l.id))), { unit })
 
   const setup = (f: Partial<Filters>) => setScreen({ name: 'setup', filters: { ...noFilters, ...f } })
   const openTab: Record<Tab, () => void> = { home, learn, setup: () => setup({}), readiness: () => setScreen({ name: 'readiness' }) }
@@ -97,7 +107,9 @@ export function App() {
               if (!exam) updateExam(startExam(pickExam(questions)))
               setScreen({ name: 'exam' })
             }}
+            onReview={review}
             onSigns={() => setScreen({ name: 'signs' })}
+            onCases={() => setScreen({ name: 'cases', round: shuffle(cases) })}
             onSettings={() => setScreen({ name: 'settings' })}
           />
         )
@@ -116,13 +128,33 @@ export function App() {
             key={screen.key}
             round={screen.round}
             onAnswer={answer}
-            onAgain={() => (screen.lesson ? practiceLesson(screen.lesson) : quick())}
+            onFinish={(right, answered) => {
+              if (screen.unit === undefined || !answered) return
+              const key = quizKey(screen.unit)
+              const score = Math.round((right / screen.round.length) * 100)
+              updateProgress(updateLesson(progress, key, { best: Math.max(score, progress.lessons[key]?.best ?? 0) }))
+            }}
+            onAgain={() => (screen.lesson ? practiceLesson(screen.lesson) : screen.unit !== undefined ? quiz(screen.unit) : quick())}
             onLesson={openLesson}
-            onExit={() => (screen.lesson ? openLesson(screen.lesson) : home())}
+            onExit={() => (screen.lesson ? openLesson(screen.lesson) : screen.unit !== undefined ? learn() : home())}
           />
         )
+      case 'cases': {
+        const { lesson } = screen
+        const leave = () => (lesson ? openLesson(lesson) : home())
+        return (
+          <Cases
+            round={screen.round}
+            onDone={() => {
+              if (lesson) updateProgress(updateLesson(progress, lesson, { casesDone: true }))
+              leave()
+            }}
+            onExit={leave}
+          />
+        )
+      }
       case 'learn':
-        return <Learn progress={progress} onLesson={openLesson} />
+        return <Learn progress={progress} onLesson={openLesson} onQuiz={quiz} />
       case 'signs':
         return <Signs onBack={home} onLesson={openLesson} />
       case 'lesson':
@@ -134,6 +166,7 @@ export function App() {
             onBack={learn}
             onCards={() => setScreen({ name: 'cards', id: screen.id })}
             onFlashcards={() => setScreen({ name: 'flashcards', id: screen.id })}
+            onCases={() => setScreen({ name: 'cases', round: lessonCases(screen.id), lesson: screen.id })}
             onPractice={() => practiceLesson(screen.id)}
             onNext={openLesson}
           />
@@ -186,7 +219,7 @@ export function App() {
           />
         )
       case 'readiness':
-        return <ReadinessScreen progress={progress} onTopic={(topic) => setup({ topic })} />
+        return <ReadinessScreen progress={progress} onTopic={(topic) => setup({ topic })} onLesson={openLesson} />
       case 'settings':
         return (
           <Settings

@@ -1242,3 +1242,29 @@ dialog::backdrop {
   user-select: text;
   overflow-wrap: anywhere;
 }
+
+.junction {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+  border-radius: var(--round);
+}
+.idea .junction {
+  max-width: 13rem;
+}
+.junction .blink {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+.ask {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.unit > .tile {
+  margin-block: 0.5rem 1rem;
+}

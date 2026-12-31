@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ORIGIN_NOTES, type Question } from '../data/questions'
-import { reasonFor } from '../data/reasons'
+import { cardFor, reasonFor } from '../data/reasons'
 import { Icon, type IconName } from './Icon'
 import { QuestionImage } from './QuestionImage'
 import { Car } from './Scene'
@@ -62,7 +62,7 @@ export function Options({
   reveal,
   onChoose,
 }: {
-  question: Question
+  question: Pick<Question, 'options' | 'correctIndex'>
   chosen: number | null
   reveal: boolean
   onChoose?: (i: number) => void
@@ -110,11 +110,21 @@ export function Why({ children }: { children: ReactNode }) {
 
 export function Rationale({ question, children }: { question: Question; children?: ReactNode }) {
   const reason = reasonFor(question)
+  const card = reason ? undefined : cardFor(question)
   return (
     <div className="rationale">
       {children}
       <p>{question.rationale}</p>
       {reason && <Why>{reason}</Why>}
+      {card && (
+        <div className="why">
+          <strong>
+            <Icon name="book" />
+            מהשיעור: {card.title}
+          </strong>
+          <p>{card.rule}</p>
+        </div>
+      )}
       {question.ruleOrSignRef && <span className="tag">תמרור / תקנה: {question.ruleOrSignRef}</span>}
       <p className="muted">{ORIGIN_NOTES[question.origin]}</p>
     </div>

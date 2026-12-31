@@ -4,7 +4,7 @@ import { countQuestions, IconButton } from '../components/ui'
 import { lessons, type LessonId } from '../data/lessons'
 import { questions } from '../data/questions'
 import { lessonLook } from '../lib/look'
-import { isMistake, type Progress } from '../lib/progress'
+import { dueForReview, isMistake, REVIEW_LIMIT, type Progress } from '../lib/progress'
 import type { Filters } from '../lib/select'
 
 interface Props {
@@ -15,13 +15,17 @@ interface Props {
   onQuick: () => void
   onSetup: (f: Partial<Filters>) => void
   onExam: () => void
+  onReview: () => void
   onSigns: () => void
+  onCases: () => void
   onSettings: () => void
 }
 
 /** דבר אחד גדול לעשות עכשיו, ושני קיצורים מתחתיו. כל השאר בסרגל התחתון. */
-export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onSigns, onSettings }: Props) {
+export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam, onReview, onSigns, onCases, onSettings }: Props) {
   const mistakes = questions.filter((q) => isMistake(progress, q.id)).length
+  const due = dueForReview(progress, questions).length
+  const answered = Object.keys(progress.answers).length > 0
   const learned = lessons.filter((l) => progress.lessons[l.id]?.done).length
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
   const started = learned > 0 || !!(next && progress.lessons[next.id])
@@ -52,6 +56,14 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
         </button>
       </section>
 
+      <button className="tile wide sea" onClick={onReview} disabled={!due}>
+        <span className="badge">
+          <Icon name={due || !answered ? 'flame' : 'check'} />
+        </span>
+        <strong>חזרה יומית</strong>
+        <span>{due ? `${countQuestions(Math.min(due, REVIEW_LIMIT))} שכדאי לרענן היום` : answered ? 'הכול טרי. נתראה מחר' : 'מתחילה יום אחרי התשובות הראשונות'}</span>
+      </button>
+
       <div className="tiles">
         <button className="tile sky" onClick={onExam}>
           <span className="badge">
@@ -67,14 +79,21 @@ export function Home({ progress, examRunning, onStart, onQuick, onSetup, onExam,
           <strong>הטעויות שלי</strong>
           <span>{mistakes ? `${countQuestions(mistakes)} לחזרה` : 'אין טעויות פתוחות'}</span>
         </button>
+        <button className="tile sea" onClick={onCases}>
+          <span className="badge">
+            <Icon name="route" />
+          </span>
+          <strong>מצבים בכביש</strong>
+          <span>מי נוסע ראשון?</span>
+        </button>
+        <button className="tile lilac" onClick={onSigns}>
+          <span className="badge">
+            <Icon name="search" />
+          </span>
+          <strong>גלריית תמרורים</strong>
+          <span>לחפש ולהבין</span>
+        </button>
       </div>
-      <button className="tile wide lilac" onClick={onSigns}>
-        <span className="badge">
-          <Icon name="search" />
-        </span>
-        <strong>גלריית תמרורים</strong>
-        <span>לחפש תמרור ולראות מה הוא אומר</span>
-      </button>
     </main>
   )
 }

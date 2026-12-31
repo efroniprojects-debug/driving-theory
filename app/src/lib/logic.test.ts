@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import lessonIds from '../data/lesson-questions.json'
 import { flashcards, lessonQuestions, lessons } from '../data/lessons'
 import { allQuestions, getQuestion, questions } from '../data/questions'
-import { reasonFor } from '../data/reasons'
+import { cardFor, isTaught, reasonFor } from '../data/reasons'
+import { cases, sceneTitles } from '../data/cases'
 import { CORRECTIONS, VERIFIED } from '../data/updates'
 import { gradeExam, startExam } from './exam'
 import { fromJson, toCsv, toJson } from './export'
-import { emptyProgress, readiness, recordAnswer, topicStats, updateLesson, weakTopics } from './progress'
-import { applyFilters, noFilters, pickExam, pickPractice, pickReplacement } from './select'
+import { dueForReview, emptyProgress, readiness, recordAnswer, topicStats, updateLesson, weakLessons, weakTopics } from './progress'
+import { applyFilters, noFilters, pickExam, pickPractice, pickQuiz, pickReplacement } from './select'
 
 describe('data', () => {
   it('applies updates above the original bank, and only to questions that exist', () => {
@@ -26,6 +27,30 @@ describe('data', () => {
 })
 
 describe('lessons', () => {
+  it('teaches every active question, in a card or in the sign flashcards', () => {
+    expect(questions.filter((q) => !isTaught(q)).map((q) => q.id)).toEqual([])
+    const flash = new Set(lessons.flatMap((l) => flashcards(l.id).map((f) => f.image)))
+    expect(questions.filter((q) => !cardFor(q) && !flash.has(q.imageUrl!)).map((q) => q.id)).toEqual([])
+  })
+  it('keeps the questions a card teaches inside its own lesson, once', () => {
+    const seen = new Set<number>()
+    for (const l of lessons) {
+      const ids = new Set(lessonQuestions(l.id).map((q) => q.id))
+      for (const c of l.cards)
+        for (const id of c.teaches ?? []) {
+          expect(ids.has(id) && !seen.has(id), `${c.title} ${id}`).toBe(true)
+          seen.add(id)
+        }
+    }
+  })
+  it('has road cases that add up', () => {
+    const titles = new Set(lessons.flatMap((l) => l.cards.map((c) => c.title)))
+    expect(sceneTitles.filter((t) => !titles.has(t))).toEqual([])
+    for (const c of cases) {
+      expect(c.order.flat().sort(), c.id).toEqual(c.scene.movers.map((m) => m.id).sort())
+      for (const s of c.steps) expect(s.options[s.correct], c.id).toBeTruthy()
+    }
+  })
   it('assigns every question to exactly one existing lesson', () => {
     const ids = Object.values(lessonIds).flat()
     expect(ids.toSorted((a, b) => a - b)).toEqual(questions.map((q) => q.id).toSorted((a, b) => a - b))
@@ -163,5 +188,33 @@ describe('import', () => {
   })
   it('rejects anything else', () => {
     for (const bad of ['', '[]', '{}', 'null', '{"answers":{"1":{"seen":"x"}}}', '{"answers":{},"exams":[1]}']) expect(() => fromJson(bad), bad).toThrow()
+  })
+})
+
+describe('daily review', () => {
+  const day = 864e5
+  const [a, b] = questions
+  it('brings a mistake back the next day, and a known question later and later', () => {
+    let p = recordAnswer(emptyProgress(), a.id, false, 0)
+    p = recordAnswer(p, b.id, true, 0)
+    expect(dueForReview(p, questions, 1000)).toEqual([])
+    expect(dueForReview(p, questions, day)).toEqual([a])
+    expect(dueForReview(p, questions, 8 * day)).toEqual([a, b])
+    p = recordAnswer(p, a.id, true, day)
+    p = recordAnswer(p, a.id, true, day + 1000)
+    expect(p.answers[a.id].box).toBe(1)
+    expect(dueForReview(p, questions, 2 * day)).toEqual([])
+    expect(dueForReview(p, questions, 3 * day)).toEqual([a])
+  })
+  it('works on progress saved before it existed', () => {
+    const p = { ...emptyProgress(), answers: { [a.id]: { seen: 2, correct: 1, lastCorrect: true, lastAt: 0 } } }
+    expect(dueForReview(p, questions, 2 * day)).toEqual([a])
+  })
+  it('picks a chapter quiz across lessons and finds the weak ones', () => {
+    const quiz = pickQuiz(lessons.slice(0, 5).map((l) => lessonQuestions(l.id)))
+    expect(new Set(quiz.map((q) => q.id)).size).toBe(10)
+    let p = emptyProgress()
+    for (const q of lessonQuestions('junction').slice(0, 3)) p = recordAnswer(p, q.id, false)
+    expect(weakLessons(p, lessons, (l) => lessonQuestions(l.id))[0].lesson.id).toBe('junction')
   })
 })

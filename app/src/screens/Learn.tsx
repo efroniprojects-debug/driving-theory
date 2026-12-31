@@ -4,18 +4,20 @@ import { Car } from '../components/Scene'
 import { Header } from '../components/ui'
 import { lessonQuestions, lessons, units, type LessonId } from '../data/lessons'
 import { unitLook } from '../lib/look'
-import { correctCount, type Progress } from '../lib/progress'
+import { correctCount, quizKey, type Progress } from '../lib/progress'
+import { QUIZ_PASS, QUIZ_QUESTIONS } from '../lib/select'
 
 interface Props {
   progress: Progress
   onLesson: (id: LessonId) => void
+  onQuiz: (unit: number) => void
 }
 
 /** מיקום התחנות על הכביש המתפתל, ביחידות של רוחב הפיתול */
 const BENDS = [0, 1, 2, 1]
 const bend = (i: number) => BENDS[i % BENDS.length]
 
-export function Learn({ progress, onLesson }: Props) {
+export function Learn({ progress, onLesson, onQuiz }: Props) {
   const next = lessons.find((l) => !progress.lessons[l.id]?.done)
   const here = useRef<HTMLLIElement>(null)
   useEffect(() => {
@@ -25,6 +27,7 @@ export function Learn({ progress, onLesson }: Props) {
     <main>
       <Header title="המסלול לרישיון" />
       {units.map((u, n) => {
+        const best = progress.lessons[quizKey(n)]?.best
         const done = u.lessons.filter((l) => progress.lessons[l.id]?.done).length
         return (
           <details key={u.title} className={`unit ${unitLook(n).tone}`} open={next ? u.lessons.includes(next) : n === 0}>
@@ -70,6 +73,13 @@ export function Learn({ progress, onLesson }: Props) {
                 )
               })}
             </ul>
+            <button className="tile wide" onClick={() => onQuiz(n)}>
+              <span className="badge">
+                <Icon name={best !== undefined && best >= QUIZ_PASS ? 'check' : 'flag'} />
+              </span>
+              <strong>מבחן פרק</strong>
+              <span>{best === undefined ? `${QUIZ_QUESTIONS} שאלות מכל הפרק` : `${best >= QUIZ_PASS ? 'עברת' : 'עוד לא עברת'}. הציון הטוב ביותר: ${best}`}</span>
+            </button>
           </details>
         )
       })}

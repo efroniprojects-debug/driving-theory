@@ -1,4 +1,4 @@
-import { getLesson, lessonOf, lessons, type LessonId } from './lessons'
+import { getLesson, inFlashcards, lessonOf, lessons, type Card, type LessonId } from './lessons'
 import type { Question } from './questions'
 
 /**
@@ -199,17 +199,32 @@ const RULES: Partial<Record<LessonId, [RegExp, number | string][]>> = {
   ],
 }
 
-const byCheck = new Map(lessons.flatMap((l) => l.cards.flatMap((c) => (c.check ? [[c.check, c.why] as const] : []))))
+const cardOf = new Map(lessons.flatMap((l) => l.cards.flatMap((c) => (c.teaches ?? []).map((id) => [id, c] as const))))
+const checkOf = new Map(lessons.flatMap((l) => l.cards.flatMap((c) => (c.check ? [[c.check, c] as const] : []))))
+
+function ruleFor(q: Question): Card | string | undefined {
+  const id = lessonOf(q.id)
+  if (!id) return undefined
+  const text = `${q.question} ${q.options[q.correctIndex]}`
+  const hit = RULES[id]?.find(([re]) => re.test(text))?.[1]
+  return typeof hit === 'number' ? getLesson(id).cards[hit] : hit || undefined
+}
+
+/** הכרטיס שמלמד את התשובה לשאלה. */
+export function cardFor(q: Question): Card | undefined {
+  const card = checkOf.get(q.id) ?? cardOf.get(q.id) ?? ruleFor(q)
+  return typeof card === 'string' ? undefined : card
+}
+
+/** כל שאלה פעילה אמורה להילמד: בכרטיס של שיעור, או בשלב הכרת התמונות. */
+export const isTaught = (q: Question) => Boolean(cardFor(q)) || inFlashcards(q)
 
 /** למה זו התשובה, או undefined כשאין הסבר שמוסיף על הנימוק הקצר של השאלה. */
 export function reasonFor(q: Question): string | undefined {
-  const id = lessonOf(q.id)
-  if (!id) return undefined
-  const direct = byCheck.get(q.id)
-  if (direct) return direct
-  // הגדרות של מושגים הן מילים של החוק, ואין להן 'למה'
-  if (/^:?(?:הגדר|מהו? "|מהו? '')/.test(q.question)) return undefined
-  const text = `${q.question} ${q.options[q.correctIndex]}`
-  const hit = RULES[id]?.find(([re]) => re.test(text))?.[1]
-  return typeof hit === 'number' ? getLesson(id).cards[hit].why : hit || undefined
+  const direct = checkOf.get(q.id)
+  if (direct) return direct.why
+  // הגדרות של מושגים הן מילים של החוק, ואין להן 'למה'. ולשאלה ששויכה ביד מציגים את הכלל, לא את ההיגיון
+  if (cardOf.has(q.id) || /^:?(?:הגדר|מהו? "|מהו? '')/.test(q.question)) return undefined
+  const hit = ruleFor(q)
+  return typeof hit === 'string' ? hit : hit?.why
 }

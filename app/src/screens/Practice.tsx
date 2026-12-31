@@ -11,12 +11,14 @@ import { Icon } from '../components/Icon'
 interface Props {
   round: Question[]
   onAnswer: (q: Question, correct: boolean) => void
+  /** נקרא פעם אחת, אחרי השאלה האחרונה */
+  onFinish?: (right: number, answered: number) => void
   onAgain: () => void
   onLesson: (id: LessonId) => void
   onExit: () => void
 }
 
-export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) {
+export function Practice({ round, onAnswer, onFinish, onAgain, onLesson, onExit }: Props) {
   const [index, setIndex] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
   const [right, setRight] = useState(0)
@@ -74,6 +76,7 @@ export function Practice({ round, onAnswer, onAgain, onLesson, onExit }: Props) 
   const next = () => {
     setChosen(null)
     setIndex(index + 1)
+    if (index + 1 === round.length) onFinish?.(right, right + misses.length)
   }
   const choose = (i: number) => {
     const ok = i === q.correctIndex

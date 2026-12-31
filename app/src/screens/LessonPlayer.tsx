@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { QuestionImage } from '../components/QuestionImage'
 import { Scene } from '../components/Scene'
 import { Icon } from '../components/Icon'
+import { Junction } from '../components/Junction'
 import { SignShape } from '../components/SignShape'
 import { Options, Rationale, RunBar, Verdict, Why } from '../components/ui'
+import { cardScene } from '../data/cases'
 import { getLesson, type LessonId } from '../data/lessons'
 import { getQuestion, type Question } from '../data/questions'
 import { useBack } from '../lib/back'
@@ -53,6 +55,7 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
     )
   }
 
+  const scene = cardScene(card.title)
   const question = card.check ? getQuestion(card.check) : undefined
   const forward = () => {
     setAsking(false)
@@ -97,7 +100,9 @@ export function LessonPlayer({ id, start, onStep, onAnswer, onDone, onPractice, 
       ) : (
         <>
           <section className={`idea ${lessonLook(id).tone}`} key={step}>
-            {card.signs ? (
+            {scene ? (
+              <Junction c={scene} solved play={1} />
+            ) : card.signs ? (
               <div className="signs">
                 {card.signs.map((s) => (
                   <SignShape key={s} shape={s} />

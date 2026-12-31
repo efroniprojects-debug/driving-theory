@@ -34,6 +34,18 @@ export function pickPractice(pool: Question[], p: Progress, count: number, rng: 
   return shuffle([...reviewed, ...fresh, ...wrong, ...known].slice(0, count), rng)
 }
 
+export const QUIZ_QUESTIONS = 10
+/** אותו יחס כמו במבחן האמיתי: 26 מתוך 30 */
+export const QUIZ_PASS = 87
+
+/** מבחן פרק: שאלה אחת מכל שיעור, משיעורים שונים, ואם אין מספיק אז עוד סיבוב. */
+export function pickQuiz(pools: Question[][], count = QUIZ_QUESTIONS, rng: Rng = Math.random): Question[] {
+  const left = shuffle(pools, rng).map((p) => shuffle(p, rng))
+  const picked: Question[] = []
+  while (picked.length < count && left.some((p) => p.length)) for (const p of left) if (p.length && picked.length < count) picked.push(p.pop()!)
+  return picked
+}
+
 export const EXAM_QUESTIONS = 30
 export const EXAM_MINUTES = 40
 export const EXAM_PASS = 26

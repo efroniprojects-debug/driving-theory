@@ -1,8 +1,9 @@
 import { Icon } from '../components/Icon'
 import { Header } from '../components/ui'
-import { topicLook } from '../lib/look'
+import { lessonLook, topicLook } from '../lib/look'
+import { lessonQuestions, lessons, type LessonId } from '../data/lessons'
 import { questions } from '../data/questions'
-import { MIN_ANSWERS, readiness, RECENT_LIMIT, topicStats, weakTopics, type Progress, type ReadinessLevel } from '../lib/progress'
+import { MIN_ANSWERS, readiness, RECENT_LIMIT, topicStats, weakLessons, weakTopics, type Progress, type ReadinessLevel } from '../lib/progress'
 
 const TEXT: Record<ReadinessLevel, [string, string]> = {
   start: ['רק מתחילים', `אחרי ${MIN_ANSWERS} תשובות המד יתחיל להעריך מוכנות.`],
@@ -11,10 +12,11 @@ const TEXT: Record<ReadinessLevel, [string, string]> = {
   ready: ['מוכן', 'ההצלחה גבוהה ועברת שתי סימולציות ברצף.'],
 }
 
-export function ReadinessScreen({ progress, onTopic }: { progress: Progress; onTopic: (t: string) => void }) {
+export function ReadinessScreen({ progress, onTopic, onLesson }: { progress: Progress; onTopic: (t: string) => void; onLesson: (id: LessonId) => void }) {
   const r = readiness(progress)
   const stats = topicStats(progress, questions)
   const weak = weakTopics(stats)
+  const review = weakLessons(progress, lessons, (l) => lessonQuestions(l.id))
   const [title, text] = TEXT[r.level]
   return (
     <main>
@@ -42,6 +44,27 @@ export function ReadinessScreen({ progress, onTopic }: { progress: Progress; onT
           <span>סימולציות שעברת, מתוך {progress.exams.length}</span>
         </section>
       </div>
+
+      {review.length > 0 && (
+        <>
+          <h2>שיעורים לחזור אליהם</h2>
+          <ul className="topics">
+            {review.map(({ lesson, correct, answered }) => (
+              <li key={lesson.id}>
+                <button className={`tile wide ${lessonLook(lesson.id).tone}`} onClick={() => onLesson(lesson.id)}>
+                  <span className="badge">
+                    <Icon name={lessonLook(lesson.id).icon} />
+                  </span>
+                  <strong>{lesson.title}</strong>
+                  <span>
+                    {correct} נכונות מתוך {answered} שענית
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2>איפה כדאי להתחזק</h2>
       {weak.length ? (
