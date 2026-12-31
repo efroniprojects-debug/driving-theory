@@ -12,6 +12,7 @@ import { noFilters, pickExam, pickPractice, pickQuiz, shuffle, type Filters } fr
 import { EXAM, loadSaved, PROGRESS } from './lib/saved'
 import { inBrowser } from './lib/platform'
 import { load, remove, save } from './lib/storage'
+import { setCalm } from './lib/update'
 import { Cases } from './screens/Cases'
 import { Exam } from './screens/Exam'
 import { Flashcards } from './screens/Flashcards'
@@ -63,6 +64,8 @@ export function App() {
 
   useEffect(() => applyDisplay(display), [display])
   useEffect(() => void window.scrollTo(0, 0), [screen])
+  // גרסה חדשה של האתר נטענת רק במסכים שאין בהם מה לאבד
+  useEffect(() => setCalm(!welcome && tour === null && ['home', 'learn', 'readiness'].includes(screen.name)), [screen, welcome, tour])
 
   const updateDisplay = (d: Display) => {
     setDisplay(d)
