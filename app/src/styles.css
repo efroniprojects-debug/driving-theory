@@ -330,6 +330,9 @@ button.tile:active:enabled,
 /* הלוגו בפינה, בכל מסך */
 /* גודל קבוע בפיקסלים: כשהטקסט מוגדל, המקום נשאר לתוכן */
 .brand {
+  padding: 0;
+  border: 0;
+  background: none;
   flex: none;
   width: 48px;
   height: 48px;
@@ -350,7 +353,7 @@ a.btn {
   gap: 0.5rem;
   text-decoration: none;
 }
-a.btn:not(.primary) {
+a.btn {
   color: inherit;
 }
 .chips {
@@ -1512,6 +1515,22 @@ dialog::backdrop {
 }
 .dark :is(.bubble, .confirm) {
   border: 2px solid var(--line);
+}
+.btn.coffee {
+  --edge: #8465e0;
+  border-color: #b49cff;
+  background: #b49cff;
+  color: var(--on);
+}
+.about .coffee {
+  margin-top: 0.8rem;
+}
+.contact .muted {
+  margin-top: -0.4rem;
+  text-align: center;
+}
+.contact :is(h2, p) {
+  text-align: center;
 }
 .license {
   max-width: 24rem;

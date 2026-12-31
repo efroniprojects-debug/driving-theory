@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Confirm, countQuestions, IconButton, Options, Road, RunBrand } from '../components/ui'
+import { Brand } from '../components/Contact'
+import { Confirm, countQuestions, IconButton, Options, Road } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { QuestionImage } from '../components/QuestionImage'
 import { getQuestion, questions } from '../data/questions'
@@ -67,7 +68,7 @@ export function Exam({ state, onChange, onFinish, onAbandon, onPause }: Props) {
           <Icon name="timer" />
           {showClock ? <bdi>{formatTime(left)}</bdi> : 'הצג שעון'}
         </button>
-        <RunBrand note="נפתח מייל, ואפשר לחזור לסימולציה. השעון ממשיך לרוץ." />
+        <Brand note="השעון של הסימולציה ממשיך לרוץ." />
       </div>
       <Road value={total - blanks.length} max={total} label="שאלות שענית" />
 

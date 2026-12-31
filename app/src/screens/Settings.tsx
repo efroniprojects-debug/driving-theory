@@ -1,6 +1,6 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useRef, useState } from 'react'
-import { CONTACT, MAILTO } from '../components/Contact'
+import { Coffee, CONTACT, MAILTO } from '../components/Contact'
 import { Confirm, countQuestions, Header } from '../components/ui'
 import { ShareButton } from '../components/ShareButton'
 import { Icon } from '../components/Icon'
@@ -158,6 +158,7 @@ export function Settings({ display, progress, onDisplay, onBack, onTour, onImpor
           יצירת קשר
         </a>
         <bdi className="address">{CONTACT}</bdi>
+        <Coffee />
         <p className="muted license">© 2026 Efroni Projects. חינם לשימוש. אסור שימוש מסחרי, ואסור להפיץ בשם אחר.</p>
         <p className="muted">גרסה {__APP_VERSION__}</p>
       </footer>
